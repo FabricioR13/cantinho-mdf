@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>O Cantinho Painel</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#3f2c1f">
+    <link rel="manifest" href="manifest-painel.json">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="O Cantinho Painel">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<section class="login" id="telaLogin">
+    <form class="login__caixa" id="formLogin">
+        <img src="assets/logo.png" alt="Logo O Cantinho" class="login__logo">
+        <h1>Painel da loja</h1>
+        <p>O Cantinho • Itens Personalizados</p>
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" placeholder="Digite a senha" autocomplete="current-password">
+        <small class="login__erro" id="erroLogin"></small>
+        <button type="submit" class="btn btn--primario">Entrar</button>
+        <small class="login__demo">Demonstração: senha 1234</small>
+    </form>
+    <a class="login__tf" href="https://www.tfsolutions.com.br" target="_blank" rel="noopener">
+        <img src="assets/tf-solutions-logo.jpg" alt=""> Sistema desenvolvido por TF Solutions
+    </a>
+</section>
+
+<!-- PAINEL -->
+<div class="app" id="app" hidden>
+    <header class="cab">
+        <img src="assets/logo.png" alt="">
+        <div><strong>Painel da loja</strong><small id="cabData"></small></div>
+        <a href="index.html" target="_blank" class="cab__btn" title="Ver o site"><i class="fa-solid fa-store"></i></a>
+        <button class="cab__btn" id="sair" title="Sair"><i class="fa-solid fa-right-from-bracket"></i></button>
+    </header>
+
+    <main class="conteudo">
+        <!-- INÍCIO -->
+        <section class="tela" id="tela-inicio">
+            <div class="mes-nav"><button data-mes="-1" aria-label="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button><h2 class="nomeMes"></h2><button data-mes="1" aria-label="Próximo mês"><i class="fa-solid fa-chevron-right"></i></button></div>
+            <div class="resumo" id="resumoMes"></div>
+            <div class="acoes-rapidas">
+                <button class="btn btn--entrada" data-novo="entrada"><i class="fa-solid fa-arrow-down"></i> Lançar entrada</button>
+                <button class="btn btn--saida" data-novo="saida"><i class="fa-solid fa-arrow-up"></i> Lançar saída</button>
+            </div>
+            <div id="alertasEstoque"></div>
+            <h3 class="titulo">Pedidos do site</h3>
+            <div id="listaPedidos"></div>
+        </section>
+
+        <!-- CAIXA -->
+        <section class="tela" id="tela-caixa" hidden>
+            <div class="mes-nav"><button data-mes="-1" aria-label="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button><h2 class="nomeMes"></h2><button data-mes="1" aria-label="Próximo mês"><i class="fa-solid fa-chevron-right"></i></button></div>
+            <div class="resumo resumo--mini" id="resumoCaixa"></div>
+            <div class="filtros" id="filtrosCaixa">
+                <button class="chip ativo" data-filtro="todas">Todas</button>
+                <button class="chip" data-filtro="entrada">Entradas</button>
+                <button class="chip" data-filtro="saida">Saídas</button>
+            </div>
+            <div id="listaMov"></div>
+        </section>
+
+        <!-- ESTOQUE -->
+        <section class="tela" id="tela-estoque" hidden>
+            <div class="estoque-topo">
+                <h2>Estoque</h2>
+                <button class="btn btn--primario btn--peq" id="novoItem"><i class="fa-solid fa-plus"></i> Novo item</button>
+            </div>
+            <p class="ajuda">Use − e + para dar baixa ou repor. Toque no número para ajustar de uma vez.</p>
+            <div id="listaEstoque"></div>
+        </section>
+    </main>
+
+    <nav class="abas">
+        <button class="ativo" data-tela="inicio"><i class="fa-solid fa-house"></i>Início</button>
+        <button data-tela="caixa"><i class="fa-solid fa-wallet"></i>Entradas e saídas</button>
+        <button data-tela="estoque"><i class="fa-solid fa-boxes-stacked"></i>Estoque</button>
+    </nav>
+</div>
+
+<!-- Folha (formulários) -->
+<div class="folha" id="folha" hidden>
+    <div class="folha__fundo" data-fechar></div>
+    <form class="folha__caixa" id="formFolha" novalidate></form>
+</div>
+
+<div class="aviso-toast" id="toast" role="status"></div>
+
+<script src="dados.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

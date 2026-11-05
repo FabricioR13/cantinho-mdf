@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Cantinho | Sacolas Personalizadas</title>
+    <meta name="description" content="Sacolas personalizadas com a marca da sua loja. Envie seu logo, veja a simulação na hora e faça o pedido a partir de 10 unidades. Enviamos para todo o Brasil.">
+    <meta name="theme-color" content="#f6f2ec">
+
+    <!-- Prévia do link no WhatsApp / redes sociais -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="O Cantinho | Sacolas Personalizadas">
+    <meta property="og:description" content="Envie o logo da sua loja, veja a simulação da sacola na hora e peça a partir de 10 unidades.">
+    <meta property="og:image" content="https://fabricior13.github.io/cantinho-mdf/assets/og-cantinho.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://fabricior13.github.io/cantinho-mdf/">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topo">
+    <div class="topo__in">
+        <a href="#inicio" class="marca">
+            <img src="assets/logo.png" alt="Logo O Cantinho">
+            <span><strong>O Cantinho</strong><small>Itens Personalizados</small></span>
+        </a>
+        <nav class="topo__nav">
+            <a href="#modelos">Modelos</a>
+            <a href="#trabalhos">Trabalhos</a>
+            <a href="#como-funciona">Como funciona</a>
+        </nav>
+        <button class="btn-carrinho" id="abrirCarrinho" aria-label="Abrir carrinho">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span class="badge" id="badgeCarrinho">0</span>
+        </button>
+    </div>
+</header>
+
+<main id="inicio">
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero__texto">
+            <span class="selo"><i class="fa-solid fa-truck-fast"></i> Enviamos para todo o Brasil</span>
+            <h1>Sacolas personalizadas com a <em>sua marca</em></h1>
+            <p>Para lojas de celular, perfumarias, semijoias e acessórios. Envie o seu logo, veja como a sacola fica na hora e receba o orçamento pronto.</p>
+            <div class="hero__acoes">
+                <button class="btn btn--primario btn--grande" data-personalizar>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Enviar minha personalização
+                </button>
+                <a href="#modelos" class="btn btn--contorno btn--grande">Ver modelos</a>
+            </div>
+            <ul class="hero__pontos">
+                <li><i class="fa-solid fa-check"></i> Pedido mínimo de 10 unidades</li>
+                <li><i class="fa-solid fa-check"></i> Preço de atacado a partir de 50</li>
+                <li><i class="fa-solid fa-check"></i> Qualquer cor</li>
+            </ul>
+        </div>
+        <div class="hero__fotos">
+            <img src="assets/sacolas/landsphone.jpg" alt="Sacola branca personalizada LandsPhone" class="f1">
+            <img src="assets/sacolas/iphonize.jpg" alt="Sacola azul personalizada iPhonize" class="f2">
+            <img src="assets/sacolas/ravena-parfum.jpg" alt="Sacola rosa personalizada Ravena Parfum" class="f3">
+        </div>
+    </section>
+
+    <!-- MODELOS -->
+    <section class="secao" id="modelos">
+        <div class="secao__cab">
+            <span class="sobre">Catálogo</span>
+            <h2>Modelos de sacolas</h2>
+            <p>Escolha o modelo e o tamanho. Na simulação você envia o seu logo e já vê o valor.</p>
+        </div>
+        <div class="tamanhos" id="listaTamanhos"></div>
+        <div class="grade-modelos" id="listaModelos"></div>
+    </section>
+
+    <!-- ATACADO -->
+    <section class="secao secao--faixa">
+        <div class="atacado">
+            <div class="atacado__texto">
+                <span class="sobre">Preço de atacado</span>
+                <h2>Quanto mais sacolas, menor o valor de cada uma</h2>
+                <p>O desconto entra sozinho na simulação e no carrinho.</p>
+                <div class="faixas" id="listaFaixas"></div>
+            </div>
+            <img src="assets/sacolas/promo-atacado.jpg" alt="Sacolas personalizadas com preço de atacado" class="atacado__foto">
+        </div>
+    </section>
+
+    <!-- TRABALHOS -->
+    <section class="secao" id="trabalhos">
+        <div class="secao__cab">
+            <span class="sobre">Portfólio</span>
+            <h2>Sacolas que já fizemos</h2>
+            <p>Algumas lojas que já entregam os produtos com a própria marca.</p>
+        </div>
+        <div class="galeria" id="galeria"></div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section class="secao secao--faixa" id="como-funciona">
+        <div class="secao__cab">
+            <span class="sobre">Simples assim</span>
+            <h2>Como funciona</h2>
+        </div>
+        <ol class="passos">
+            <li><span>1</span><h3>Escolha a sacola</h3><p>Modelo, tamanho, cor e alça.</p></li>
+            <li><span>2</span><h3>Envie o seu logo</h3><p>A simulação mostra como vai ficar e o valor na hora.</p></li>
+            <li><span>3</span><h3>Feche no WhatsApp</h3><p>O pedido chega pronto, com endereço e pagamento.</p></li>
+            <li><span>4</span><h3>Aprovação e produção</h3><p>Enviamos a arte final para aprovar e produzimos em <b id="prazoProducao"></b>.</p></li>
+        </ol>
+    </section>
+
+    <!-- EM BREVE -->
+    <section class="secao">
+        <div class="em-breve">
+            <img src="assets/sacolas/tk-cell.jpg" alt="Caixinhas de papel personalizadas para celular">
+            <div>
+                <span class="sobre">Em breve no catálogo</span>
+                <h2>Caixinhas de celular personalizadas</h2>
+                <p>A embalagem de papel para revender iPhone e outros celulares com a marca da sua loja. Já quer encomendar? Fale com a gente.</p>
+                <a class="btn btn--contorno" id="linkCaixas" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Quero saber das caixinhas</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="rodape">
+    <div class="rodape__in">
+        <div class="marca marca--rodape">
+            <img src="assets/logo.png" alt="">
+            <span><strong>O Cantinho</strong><small>Papelaria personalizada • Sacolas, caixas de celular e semijoias</small></span>
+        </div>
+        <div class="rodape__links">
+            <a id="linkWhats" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            <a id="linkInsta" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> Instagram</a>
+            <a id="linkShopee" target="_blank" rel="noopener"><i class="fa-solid fa-store"></i> Loja na Shopee</a>
+        </div>
+    </div>
+    <p class="credito">Site desenvolvido por <a id="linkTF" target="_blank" rel="noopener">TF Solutions</a></p>
+</footer>
+
+<!-- Botão fixo (celular) -->
+<button class="fab" data-personalizar><i class="fa-solid fa-wand-magic-sparkles"></i> Enviar minha personalização</button>
+
+<!-- ═══ SIMULADOR ═══ -->
+<div class="modal" id="modalSim" aria-hidden="true">
+    <div class="modal__fundo" data-fechar></div>
+    <div class="modal__caixa modal__caixa--larga" role="dialog" aria-labelledby="simTitulo">
+        <div class="modal__cab">
+            <h2 id="simTitulo">Enviar minha personalização</h2>
+            <button class="fechar" data-fechar aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="sim">
+            <div class="sim__palco">
+                <canvas id="canvasSim" width="900" height="900" aria-label="Simulação da sacola"></canvas>
+                <p class="sim__aviso"><i class="fa-solid fa-circle-info"></i> Simulação ilustrativa com marca d’água de proteção. Depois do pedido, a arte final sem marca é enviada para você aprovar.</p>
+                <button class="btn btn--leve" id="baixarSim"><i class="fa-solid fa-download"></i> Baixar simulação (com marca d’água)</button>
+            </div>
+            <div class="sim__opcoes">
+                <div class="campo">
+                    <label>1. Modelo</label>
+                    <div class="chips" id="simModelos"></div>
+                </div>
+                <div class="campo">
+                    <label>2. Tamanho</label>
+                    <div class="chips chips--tam" id="simTamanhos"></div>
+                </div>
+                <div class="campo" id="campoCor">
+                    <label>3. Cor da sacola</label>
+                    <div class="cores" id="simCores"></div>
+                </div>
+                <div class="campo">
+                    <label>Alça</label>
+                    <div class="chips" id="simAlcas"></div>
+                </div>
+                <div class="campo">
+                    <label>4. Seu logo ou arte</label>
+                    <label class="upload" id="areaUpload">
+                        <input type="file" id="arquivoLogo" accept="image/*">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span id="textoUpload"><b>Toque para enviar a foto</b><small>PNG, JPG ou print do logo</small></span>
+                    </label>
+                    <div class="ajustes" id="ajustesLogo" hidden>
+                        <label class="check"><input type="checkbox" id="tirarFundo" checked> Tirar o fundo branco do logo</label>
+                        <label class="faixa">Tamanho <input type="range" id="tamLogo" min="25" max="85" value="55"></label>
+                        <label class="faixa">Altura <input type="range" id="posLogo" min="20" max="75" value="42"></label>
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="textoRodape">Texto embaixo (opcional)</label>
+                    <input type="text" id="textoRodape" maxlength="48" placeholder="@sualoja  •  (51) 99999-9999">
+                </div>
+                <div class="campo">
+                    <label>5. Quantidade <small>(mínimo <span class="minimo"></span>)</small></label>
+                    <div class="qtd">
+                        <button type="button" data-qtd="-10" aria-label="Menos 10">−10</button>
+                        <input type="number" id="qtdSim" inputmode="numeric" min="10" step="1" value="50">
+                        <button type="button" data-qtd="10" aria-label="Mais 10">+10</button>
+                    </div>
+                    <div class="faixas faixas--mini" id="simFaixas"></div>
+                </div>
+                <div class="sim__total">
+                    <div><small>Valor por sacola</small><strong id="simUnit">R$ 0,00</strong></div>
+                    <div><small>Total</small><strong id="simTotal">R$ 0,00</strong></div>
+                </div>
+                <p class="dica" id="simDica"></p>
+                <button class="btn btn--primario btn--grande btn--bloco" id="addCarrinho"><i class="fa-solid fa-cart-plus"></i> Fechar e adicionar ao carrinho</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ CARRINHO ═══ -->
+<div class="gaveta" id="gaveta" aria-hidden="true">
+    <div class="modal__fundo" data-fechar-carrinho></div>
+    <aside class="gaveta__caixa" role="dialog" aria-labelledby="carTitulo">
+        <div class="modal__cab">
+            <h2 id="carTitulo">Seu pedido</h2>
+            <button class="fechar" data-fechar-carrinho aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <ol class="etapas" id="etapas">
+            <li data-e="0">Itens</li><li data-e="1">Entrega</li><li data-e="2">Pagamento</li><li data-e="3">Resumo</li>
+        </ol>
+        <div class="gaveta__corpo" id="corpoCarrinho"></div>
+        <div class="gaveta__pe" id="peCarrinho"></div>
+    </aside>
+</div>
+
+<!-- Ampliar foto -->
+<div class="lightbox" id="lightbox" hidden>
+    <button class="fechar" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+    <img alt="">
+    <p></p>
+</div>
+
+<div class="aviso-toast" id="toast" role="status"></div>
+
+<script src="dados.js"></script>
+<script src="assets/mockup/imagens.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
