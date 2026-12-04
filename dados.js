@@ -44,7 +44,7 @@ const MODELOS = [
         id: "branca",
         nome: "Sacola Branca com Logo",
         resumo: "Fundo branco, logo e detalhes nas cores da sua marca. Clássica e elegante.",
-        fotos: ["assets/sacolas/landsphone.jpg", "assets/sacolas/ravena-parfum.jpg"],
+        fotos: ["assets/sacolas/tf-solutions.jpg", "assets/sacolas/landsphone.jpg", "assets/sacolas/ravena-parfum.jpg"],
         precos: { P: 2.90, M: 3.50, G: 4.60 },
         corFixa: "#ffffff",
         acabamento: "Papel 170g com cordão",
@@ -85,6 +85,7 @@ const PAGAMENTOS = [
 
 // Trabalhos já feitos (galeria)
 const GALERIA = [
+    { foto: "assets/sacolas/tf-solutions.jpg", titulo: "TF Solutions", tipo: "Sacola branca" },
     { foto: "assets/sacolas/landsphone.jpg", titulo: "LandsPhone", tipo: "Sacola branca" },
     { foto: "assets/sacolas/iphonize.jpg", titulo: "iPhonize", tipo: "Sacola colorida" },
     { foto: "assets/sacolas/ravena-parfum.jpg", titulo: "Ravena Parfum", tipo: "Sacola branca" },
