@@ -18,6 +18,9 @@ const LOJA = {
     prazoProducao: "7 a 12 dias úteis após a aprovação da arte",
     descontoPix: 0.05,          // 5% no Pix
     freteGratisAcima: 600,      // frete grátis acima deste valor (0 = desliga)
+    pixChave: "",               // preenchido pelo dono no painel
+    pixNome: "",
+    linkCartao: "",             // link de pagamento fixo (opcional)
 };
 
 const SENHA_DEMO = "1234";

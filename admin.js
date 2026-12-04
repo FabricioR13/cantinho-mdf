@@ -103,6 +103,7 @@ function renderInicio() {
             <div class="pedido__total">Total ${brl(p.total)}</div>
             <div class="pedido__acoes">
                 ${p.arte ? `<a class="btn btn--leve" target="_blank" rel="noopener" href="arte.html?a=${p.arte}"><i class="fa-solid fa-image"></i> Ver arte</a>` : ""}
+                ${p.status === "novo" && tel ? `<button class="btn btn--primario" data-cobrar><i class="fa-solid fa-money-bill-wave"></i> Enviar pagamento</button>` : ""}
                 ${p.status === "novo" ? `<button class="btn btn--entrada" data-pago><i class="fa-solid fa-check"></i> Recebi o pagamento</button>` : ""}
                 ${tel ? `<a class="btn btn--leve" target="_blank" rel="noopener" href="https://wa.me/${tel.length <= 11 ? "55" + tel : tel}"><i class="fa-brands fa-whatsapp"></i> Cliente</a>` : ""}
                 ${p.status === "novo" ? `<button class="btn btn--perigo" data-cancelar>Cancelar</button>` : ""}
@@ -113,6 +114,7 @@ function renderInicio() {
 $("#listaPedidos").addEventListener("click", e => {
     const card = e.target.closest("[data-ped]"); if (!card) return;
     const pedidos = DB.ler("pedidos", []), p = pedidos.find(x => x.id === card.dataset.ped);
+    if (e.target.closest("[data-cobrar]")) return abrirCobranca(p);
     if (e.target.closest("[data-pago]")) {
         p.status = "pago";
         const mov = DB.ler("mov", []);

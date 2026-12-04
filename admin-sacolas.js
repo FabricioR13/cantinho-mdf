@@ -265,6 +265,10 @@ function renderLoja() {
     f.innerHTML = `
         <div class="campo"><label for="lWhats">WhatsApp que recebe os pedidos</label><input id="lWhats" type="tel" inputmode="numeric" value="${formatarTel(soDigitosTel(LOJA.whatsapp))}" placeholder="(51) 99999-9999"></div>
         <div class="campo"><label for="lPrazo">Prazo de produção</label><input id="lPrazo" value="${esc(LOJA.prazoProducao)}" placeholder="Ex: 7 a 12 dias úteis após a aprovação da arte"></div>
+        <h3 class="titulo" style="font-size:1rem;margin-top:.4rem">Pagamento (vai na mensagem para o cliente)</h3>
+        <div class="campo"><label for="lPix">Chave Pix</label><input id="lPix" value="${esc(LOJA.pixChave)}" placeholder="CNPJ, celular, e-mail ou chave aleatória"></div>
+        <div class="campo"><label for="lPixNome">Nome que aparece no Pix</label><input id="lPixNome" value="${esc(LOJA.pixNome)}" placeholder="Ex: O Cantinho Personalizados"></div>
+        <div class="campo"><label for="lCartao">Link de pagamento no cartão <small style="font-weight:400;color:var(--suave)">(opcional — também dá para colar um link diferente em cada pedido)</small></label><input id="lCartao" type="url" value="${esc(LOJA.linkCartao)}" placeholder="https://..."></div>
         <button class="btn btn--primario">Salvar dados</button>`;
     $("#lWhats").addEventListener("input", e => { e.target.value = formatarTel(soDigitosTel(e.target.value)); });
 }
@@ -274,6 +278,59 @@ $("#formLoja").addEventListener("submit", e => {
     if (d.length < 10) return toast("WhatsApp com DDD, ex. (51) 99999-9999");
     if (!$("#lPrazo").value.trim()) return toast("Escreva o prazo de produção");
     LOJA.whatsapp = "55" + d;
+    const cartao = $("#lCartao").value.trim();
+    if (cartao && !/^https:\/\/\S+$/i.test(cartao)) return toast("O link do cartão precisa começar com https://");
     LOJA.prazoProducao = $("#lPrazo").value.trim();
+    LOJA.pixChave = $("#lPix").value.trim().slice(0, 80);
+    LOJA.pixNome = $("#lPixNome").value.trim().slice(0, 60);
+    LOJA.linkCartao = cartao;
     salvarCatalogo("Dados salvos ✓");
 });
+
+// ─── Enviar pagamento ao cliente (botão em cada pedido) ───
+// O catálogo não recebe pagamento: o dono confere o pedido e manda daqui a
+// mensagem pronta com o Pix ou o link do cartão para o WhatsApp do cliente.
+function abrirCobranca(p) {
+    let forma = /cart/i.test(p.pagamento) ? "cartao" : "pix";
+    const primeiroNome = String(p.cliente.nome || "").split(/[\s—-]/)[0];
+    const montar = () => {
+        const valor = lerNumero($("#cValor").value);
+        const L = [`Olá, ${primeiroNome}! 😊 Recebemos seu pedido *${p.id}* das sacolas personalizadas.`, "", `*Total: ${brl(valor)}*`];
+        const obs = $("#cObs").value.trim();
+        if (obs) L.push(obs);
+        L.push("");
+        if (forma === "pix") {
+            L.push("Para pagar no *Pix*:", `Chave: ${LOJA.pixChave || "(chave Pix)"}`);
+            if (LOJA.pixNome) L.push(`Nome: ${LOJA.pixNome}`);
+            L.push("", "Depois é só mandar o comprovante aqui. Assim que confirmar, a gente começa a sua arte final! 🛍️");
+        } else {
+            L.push("Para pagar no *cartão*, é só usar este link:", $("#cLink").value.trim() || "(link de pagamento)",
+                "", "Assim que o pagamento for confirmado, a gente começa a sua arte final! 🛍️");
+        }
+        return L.join("\n");
+    };
+    abrirFolha(`
+        <h3>Enviar pagamento — ${esc(p.id)}</h3>
+        <p class="ajuda">${esc(p.cliente.nome)} escolheu <b>${esc(p.pagamento)}</b>. Confira o valor (com o frete combinado) e mande pelo WhatsApp.</p>
+        <div class="tipo"><button type="button" data-forma="pix" class="${forma === "pix" ? "ativo" : ""}">Pix</button><button type="button" data-forma="cartao" class="${forma === "cartao" ? "ativo" : ""}">Cartão</button></div>
+        <div class="campo"><label for="cValor">Valor a cobrar (R$)</label><input id="cValor" inputmode="decimal" value="${reais(Math.round(p.total * 100) / 100)}"></div>
+        <div class="campo" id="campoLink" ${forma === "pix" ? "hidden" : ""}><label for="cLink">Link de pagamento</label><input id="cLink" type="url" value="${esc(LOJA.linkCartao)}" placeholder="Cole aqui o link gerado no banco ou na maquininha"></div>
+        <div class="campo"><label for="cObs">Observação <small style="font-weight:400;color:var(--suave)">(opcional)</small></label><input id="cObs" maxlength="140" placeholder="Ex: frete por SEDEX incluído"></div>
+        <div class="campo"><label>Mensagem que vai para o cliente</label><textarea id="cPrevia" readonly style="min-height:170px;font-size:.85rem;color:var(--suave)"></textarea></div>
+        <div class="folha__botoes"><button type="button" class="btn btn--leve" data-fechar>Cancelar</button><button class="btn btn--primario"><i class="fa-brands fa-whatsapp"></i> Abrir no WhatsApp</button></div>`, () => {
+        if (lerNumero($("#cValor").value) <= 0) return toast("Informe o valor");
+        if (forma === "pix" && !LOJA.pixChave) return toast("Cadastre a chave Pix em Sacolas e preços → Dados da loja");
+        if (forma === "cartao" && !/^https:\/\/\S+$/i.test($("#cLink").value.trim())) return toast("Cole o link do cartão (começa com https://)");
+        let tel = String(p.cliente.telefone || "").replace(/\D/g, "");
+        if (tel.length <= 11) tel = "55" + tel;
+        window.open(`https://wa.me/${tel}?text=${encodeURIComponent(montar())}`, "_blank");
+        fecharFolha();
+    });
+    const atualizar = () => { $("#cPrevia").value = montar(); };
+    $$(".tipo button", form).forEach(b => b.addEventListener("click", () => {
+        forma = b.dataset.forma; $$(".tipo button", form).forEach(x => x.classList.toggle("ativo", x === b));
+        $("#campoLink").hidden = forma === "pix"; atualizar();
+    }));
+    ["#cValor", "#cLink", "#cObs"].forEach(s => $(s).addEventListener("input", atualizar));
+    atualizar();
+}
