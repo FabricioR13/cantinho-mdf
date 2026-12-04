@@ -138,3 +138,29 @@ img { display: block; }
     .resumo { grid-template-columns: repeat(3, 1fr); }
     .cartao--saldo { grid-column: auto; }
 }
+
+/* Sacolas e preços */
+.mod { display: flex; gap: .8rem; align-items: center; background: var(--sup); border: 1px solid var(--linha); border-radius: 14px; padding: .7rem; margin-bottom: .55rem; }
+.mod--off { opacity: .55; }
+.mod img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: var(--fundo-2); flex: none; }
+.mod__txt { flex: 1; min-width: 0; }
+.mod__txt b { display: block; font-size: .92rem; }
+.mod__txt small { color: var(--suave); font-size: .76rem; display: block; }
+.mod__acoes { display: flex; gap: .3rem; }
+.mod__acoes button { width: 36px; height: 36px; border-radius: 10px; background: var(--fundo-2); color: var(--escura); }
+.bloco-form { background: var(--sup); border: 1px solid var(--linha); border-radius: 16px; padding: 1rem; }
+.bloco-form .btn--primario { width: 100%; }
+.faixa-linha { display: grid; grid-template-columns: 1fr 1fr 40px; gap: .5rem; align-items: end; margin-bottom: .5rem; }
+.faixa-linha button { height: 44px; border-radius: 10px; background: var(--fundo-2); color: var(--vermelho); }
+.fotos-adm { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .4rem; }
+.fotos-adm figure { position: relative; width: 84px; height: 84px; }
+.fotos-adm img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; }
+.fotos-adm button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; background: var(--vermelho); color: #fff; font-size: .75rem; }
+.fotos-adm label { width: 84px; height: 84px; border: 2px dashed var(--linha); border-radius: 10px; display: grid; place-items: center; color: var(--suave); cursor: pointer; font-size: .72rem; text-align: center; }
+.fotos-adm label input { display: none; }
+.precos-tam { display: grid; gap: .5rem; }
+.precos-tam label { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: .6rem; font-weight: 500; font-size: .86rem; }
+.precos-tam small { color: var(--suave); display: block; font-weight: 400; }
+.chk { display: flex; gap: .5rem; align-items: center; font-size: .88rem; margin-bottom: .9rem; }
+textarea { font: inherit; width: 100%; padding: .8rem .9rem; border: 1px solid var(--linha); border-radius: 12px; background: var(--sup); resize: vertical; min-height: 70px; }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }

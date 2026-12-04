@@ -241,6 +241,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; let
 .resumo-bloco h4 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); margin-bottom: .4rem; }
 .resumo-bloco .editar { float: right; font-size: .78rem; color: var(--madeira); text-decoration: underline; }
 .aviso-arte { font-size: .82rem; background: #fdf6e8; border: 1px solid #ecdcb7; padding: .7rem .9rem; border-radius: 10px; color: #6d5422; margin-bottom: .8rem; }
+.aviso-arte--ok { background: #eef3ea; border-color: #cfe0c8; color: var(--verde); }
 .sucesso { text-align: center; padding: 2rem .5rem; }
 .sucesso i { font-size: 3rem; color: var(--verde); margin-bottom: 1rem; }
 .sucesso h3 { font-size: 1.4rem; margin-bottom: .5rem; }

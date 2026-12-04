@@ -11,7 +11,12 @@ Catálogo do **O Cantinho | Itens Personalizados** (@ocantinho.personalizados), 
 - Galeria de sacolas já feitas e chamada "Em breve: caixinhas de celular"
 - Link direto para abrir o simulador: `#personalizar` ou `#personalizar/colorida`
 
+## Arte do pedido (`arte.html`)
+- Ao fechar o carrinho, a simulação e o logo original do cliente ficam guardados e a mensagem do WhatsApp leva o link "Ver a arte"; o painel também tem o botão "Ver arte" em cada pedido
+- Na demonstração a arte fica salva só no aparelho onde o pedido foi feito; na versão final vai para o Firebase (imagens reduzidas, 1 gravação por pedido, 1 leitura ao abrir)
+
 ## Painel (`admin.html` ou `/painel`)
+- **Sacolas e preços:** o dono edita modelos (fotos, descrição, preço por tamanho, mostrar/esconder, duplicar), tamanhos e medidas, pedido mínimo, descontos de atacado, extra do cetim, desconto no Pix, frete grátis, WhatsApp e prazo — tudo fica numa folha só que o site lê
 - **Início:** quanto entrou, saiu e sobrou no mês, aviso de estoque baixo e pedidos do site (botão "Recebi o pagamento" lança a entrada sozinho)
 - **Entradas e saídas:** lançamentos por mês com categoria
 - **Estoque:** botões − e +, ajuste de uma vez e aviso de mínimo

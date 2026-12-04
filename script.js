@@ -10,26 +10,27 @@ function toast(msg) {
 
 // ═══════════════════════ VITRINE ═══════════════════════
 function montarVitrine() {
-    $("#listaTamanhos").innerHTML = TAMANHOS.map(t => `
+    $("#listaTamanhos").innerHTML = TAMANHOS.map((t, i) => `
         <div class="tamanho">
-            <div class="tamanho__icone"><i class="fa-solid fa-bag-shopping" style="font-size:${t.id === "P" ? 1 : t.id === "M" ? 1.25 : 1.5}rem"></i></div>
-            <div><strong>${t.nome} — ${t.medida}</strong><span>Ideal para: ${t.ideal}</span></div>
+            <div class="tamanho__icone"><i class="fa-solid fa-bag-shopping" style="font-size:${Math.min(1.6, 1 + i * .25)}rem"></i></div>
+            <div><strong>${esc(t.nome)} — ${esc(t.medida)}</strong>${t.ideal ? `<span>Ideal para: ${esc(t.ideal)}</span>` : ""}</div>
         </div>`).join("");
 
     const maior = FAIXAS[FAIXAS.length - 1];
-    $("#listaModelos").innerHTML = MODELOS.map(m => {
-        const menor = Math.min(...Object.values(m.precos)) * (1 - maior.desconto);
+    $("#listaModelos").innerHTML = modelosAtivos().map(m => {
+        const menor = Math.min(...tamanhosDoModelo(m).map(t => m.precos[t.id])) * (1 - maior.desconto);
+        const fotos = (m.fotos && m.fotos.length) ? m.fotos : ["assets/sacolas/landsphone.jpg"];
         return `
         <article class="modelo" id="modelo-${m.id}">
             <div class="modelo__fotos">
-                <span class="modelo__tag">${m.acabamento}</span>
-                ${m.fotos.map(f => `<img src="${f}" alt="${m.nome}" loading="lazy">`).join("")}
+                ${m.acabamento ? `<span class="modelo__tag">${esc(m.acabamento)}</span>` : ""}
+                ${fotos.slice(0, 2).map(f => `<img src="${f}" alt="${esc(m.nome)}" loading="lazy">`).join("")}
             </div>
             <div class="modelo__corpo">
-                <h3>${m.nome}</h3>
-                <p>${m.resumo}</p>
+                <h3>${esc(m.nome)}</h3>
+                <p>${esc(m.resumo)}</p>
                 <ul class="modelo__precos">
-                    ${TAMANHOS.map(t => `<li><span>${t.nome} ${t.medida}</span><b>${brl(m.precos[t.id])}/un.</b></li>`).join("")}
+                    ${tamanhosDoModelo(m).map(t => `<li><span>${esc(t.nome)} ${esc(t.medida)}</span><b>${brl(m.precos[t.id])}/un.</b></li>`).join("")}
                 </ul>
                 <p class="a-partir">No atacado, a partir de <b>${brl(menor)}</b> cada.</p>
                 <button class="btn btn--primario btn--bloco" data-personalizar="${m.id}"><i class="fa-solid fa-wand-magic-sparkles"></i> Personalizar esta sacola</button>
@@ -47,6 +48,8 @@ function montarVitrine() {
 
     $("#prazoProducao").textContent = LOJA.prazoProducao;
     $$(".minimo").forEach(e => e.textContent = LOJA.pedidoMinimo);
+    const faixaAtacado = FAIXAS.find(f => f.desconto > 0);
+    if (faixaAtacado) $("#atacadoMin").textContent = faixaAtacado.min; else $("#liAtacado").hidden = true;
     $("#linkWhats").href = linkWhats(LOJA.whatsapp, "Olá! Vim pelo catálogo e quero saber sobre sacolas personalizadas.");
     $("#linkCaixas").href = linkWhats(LOJA.whatsapp, "Olá! Quero saber sobre as caixinhas de celular personalizadas.");
     $("#linkInsta").href = "https://instagram.com/" + LOJA.instagram;
@@ -71,12 +74,21 @@ const sim = {
 };
 const simulacoes = {}; // imagens das simulações desta visita (para baixar)
 
+function garantirEscolhas() {
+    const ativos = modelosAtivos();
+    if (!ativos.some(m => m.id === sim.modelo) && ativos[0]) { sim.modelo = ativos[0].id; sim.cor = ativos[0].corFixa || ativos[0].corPadrao || sim.cor; }
+    const m = MODELOS.find(x => x.id === sim.modelo);
+    const tams = tamanhosDoModelo(m);
+    if (!tams.some(t => t.id === sim.tamanho) && tams[0]) sim.tamanho = (tams[1] || tams[0]).id;
+}
 function abrirSimulador(modeloId) {
-    if (modeloId && MODELOS.some(m => m.id === modeloId)) {
+    if (!modelosAtivos().length) return toast("Nenhuma sacola disponível no momento. Fale com a gente no WhatsApp.");
+    if (modeloId && modelosAtivos().some(m => m.id === modeloId)) {
         sim.modelo = modeloId;
         const m = MODELOS.find(x => x.id === modeloId);
-        sim.cor = m.corFixa || m.corPadrao;
+        sim.cor = m.corFixa || m.corPadrao || sim.cor;
     }
+    garantirEscolhas();
     montarOpcoes(); desenhar(); atualizarPreco();
     $("#modalSim").classList.add("aberto"); $("#modalSim").setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -89,8 +101,8 @@ function fecharSimulador() {
 
 function montarOpcoes() {
     const m = MODELOS.find(x => x.id === sim.modelo);
-    $("#simModelos").innerHTML = MODELOS.map(x => `<button class="chip ${x.id === sim.modelo ? "ativo" : ""}" data-modelo="${x.id}">${x.nome}</button>`).join("");
-    $("#simTamanhos").innerHTML = TAMANHOS.map(t => `<button class="chip ${t.id === sim.tamanho ? "ativo" : ""}" data-tam="${t.id}">${t.nome}<small>${t.medida}</small></button>`).join("");
+    $("#simModelos").innerHTML = modelosAtivos().map(x => `<button class="chip ${x.id === sim.modelo ? "ativo" : ""}" data-modelo="${x.id}">${esc(x.nome)}</button>`).join("");
+    $("#simTamanhos").innerHTML = tamanhosDoModelo(m).map(t => `<button class="chip ${t.id === sim.tamanho ? "ativo" : ""}" data-tam="${t.id}">${esc(t.nome)}<small>${esc(t.medida)}</small></button>`).join("");
     $("#simAlcas").innerHTML = ALCAS.map(a => `<button class="chip ${a.id === sim.alca ? "ativo" : ""}" data-alca="${a.id}">${a.nome}${a.extra ? ` <small>+ ${brl(a.extra)}/un.</small>` : ""}</button>`).join("");
     if (m.corFixa) {
         $("#simCores").innerHTML = `<span class="cor-fixa"><i class="fa-solid fa-circle-check" style="color:var(--verde)"></i> Fundo branco — o logo e os detalhes saem nas cores da sua marca.</span>`;
@@ -108,8 +120,8 @@ $("#modalSim").addEventListener("click", e => {
     if (t.dataset.modelo) {
         sim.modelo = t.dataset.modelo;
         const m = MODELOS.find(x => x.id === sim.modelo);
-        if (m.corFixa) sim.cor = m.corFixa; else if (sim.cor === "#ffffff") sim.cor = m.corPadrao;
-        montarOpcoes();
+        if (m.corFixa) sim.cor = m.corFixa; else if (sim.cor === "#ffffff") sim.cor = m.corPadrao || "#1f2a44";
+        garantirEscolhas(); montarOpcoes();
     }
     if (t.dataset.tam) { sim.tamanho = t.dataset.tam; montarOpcoes(); }
     if (t.dataset.alca) { sim.alca = t.dataset.alca; montarOpcoes(); }
@@ -147,6 +159,7 @@ $("#arquivoLogo").addEventListener("change", e => {
             sim.logoSemFundo = tirarFundoBranco(c);
             sim.logo = sim.tirarFundo ? sim.logoSemFundo : sim.logoOriginal;
             sim.arteNome = arq.name;
+            sim.logoArquivo = guardarLogoOriginal(img, arq, leitor.result);
             $("#areaUpload").classList.add("ok");
             $("#textoUpload").innerHTML = `<b>Logo enviado ✓</b><small>${arq.name.slice(0, 40)} — toque para trocar</small>`;
             $("#ajustesLogo").hidden = false;
@@ -156,6 +169,16 @@ $("#arquivoLogo").addEventListener("change", e => {
     };
     leitor.readAsDataURL(arq);
 });
+
+// Logo original (sem marca d'água) que vai junto com o pedido, até 1600 px
+function guardarLogoOriginal(img, arq, dataUrl) {
+    if (arq.size <= 900 * 1024 && /^data:image\/(png|jpe?g|webp)/.test(dataUrl)) return dataUrl;
+    const max = 1600, e = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * e); c.height = Math.round(img.height * e);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return /png|webp/.test(arq.type) ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", .92);
+}
 
 function tirarFundoBranco(origem) {
     const c = document.createElement("canvas");
@@ -308,7 +331,9 @@ function desenhar(canvas = $("#canvasSim")) {
     c.setTransform(1, 0, 0, 1, 0, 0);
 
     // 5) leva a cena para o quadro, no tamanho escolhido
-    const sy = ESCALA_TAM[t.id] * S / 900, sx = sy * r;
+    let esc0 = ESCALA_TAM[t.id];
+    if (!esc0) { esc0 = Math.max(.36, Math.min(.66, .6 * t.h / 21)); const larg = frenteW * esc0 * r / 900; if (larg > .62) esc0 *= .62 / larg; }
+    const sy = esc0 * S / 900, sx = sy * r;
     const chao = S * .93;
     const dx = (S - mkW * sx) / 2 - (mkW * sx) * .02, dy = chao - (mBL[1] + TOPO) * sy;
     ctx.imageSmoothingQuality = "high";
@@ -383,10 +408,11 @@ $("#baixarSim").addEventListener("click", () => {
 $("#addCarrinho").addEventListener("click", () => {
     if (sim.qtd < LOJA.pedidoMinimo) return toast(`Pedido mínimo de ${LOJA.pedidoMinimo} sacolas`);
     if (!sim.logo) { toast("Envie o seu logo para continuar"); $("#areaUpload").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    const arte = gerarCodigo("ART");
+    const arte = gerarCodigo("ART"), id = Date.now();
     simulacoes[arte] = $("#canvasSim").toDataURL("image/png");
+    guardarArteItem(id, { sim: $("#canvasSim").toDataURL("image/jpeg", .86), logo: sim.logoArquivo || null, logoNome: sim.arteNome });
     carrinho.push({
-        id: Date.now(), arte, modelo: sim.modelo, tamanho: sim.tamanho, cor: sim.cor, alca: sim.alca,
+        id, arte, modelo: sim.modelo, tamanho: sim.tamanho, cor: sim.cor, alca: sim.alca,
         qtd: sim.qtd, texto: sim.texto.trim(), arteNome: sim.arteNome, foto: fotoSimulacao(),
     });
     salvarCarrinho();
@@ -395,8 +421,36 @@ $("#addCarrinho").addEventListener("click", () => {
     etapa = 0; abrirCarrinho();
 });
 
+// ═══════════════════════ ARTE DO PEDIDO ═══════════════════════
+// A simulação e o logo original de cada sacola ficam guardados e vão no pedido
+// como um link ("Ver a arte"), que o Cantinho abre no WhatsApp.
+const artesMemoria = {};
+function guardarArteItem(id, dados) {
+    artesMemoria[id] = dados;
+    if (!DB.salvar("arteitem_" + id, dados)) { limparArtesAntigas(3); DB.salvar("arteitem_" + id, dados); }
+}
+const lerArteItem = id => artesMemoria[id] || DB.ler("arteitem_" + id, null);
+function apagarArteItem(id) { delete artesMemoria[id]; try { localStorage.removeItem("cantinho_arteitem_" + id); } catch (e) {} }
+function limparArtesAntigas(manter = 8) {
+    try {
+        const chaves = Object.keys(localStorage).filter(k => k.startsWith("cantinho_arte_"))
+            .map(k => ({ k, d: (DB.ler(k.replace("cantinho_", ""), {}) || {}).data || "" }))
+            .sort((a, b) => b.d.localeCompare(a.d));
+        chaves.slice(manter).forEach(({ k }) => localStorage.removeItem(k));
+    } catch (e) {}
+}
+function salvarArtePedido(reg) {
+    if (DB.salvar("arte_" + reg.chave, reg)) return true;
+    limparArtesAntigas(3);
+    if (DB.salvar("arte_" + reg.chave, reg)) return true;
+    // sem espaço: guarda pelo menos as simulações
+    reg.itens.forEach(i => { i.logo = null; });
+    return DB.salvar("arte_" + reg.chave, reg);
+}
+const linkArte = chave => new URL("arte.html?a=" + chave, location.href.split(/[?#]/)[0]).href;
+
 // ═══════════════════════ CARRINHO ═══════════════════════
-let carrinho = DB.ler("carrinho", []);
+let carrinho = DB.ler("carrinho", []).filter(it => MODELOS.some(m => m.id === it.modelo) && precoUnitario(it.modelo, it.tamanho, it.alca, it.qtd) > 0);
 let etapa = 0;
 let cliente = DB.ler("cliente", { modo: "envio", nome: "", telefone: "", cep: "", rua: "", numero: "", complemento: "", bairro: "", cidade: "", uf: "" });
 let pagamento = "pix";
@@ -407,8 +461,8 @@ function salvarCarrinho() {
     const n = carrinho.length, b = $("#badgeCarrinho");
     b.textContent = n; n ? b.removeAttribute("data-zero") : b.setAttribute("data-zero", "");
 }
-const nomeModelo = id => MODELOS.find(m => m.id === id).nome;
-const tamanhoDe = id => TAMANHOS.find(t => t.id === id);
+const nomeModelo = id => (MODELOS.find(m => m.id === id) || { nome: "Sacola" }).nome;
+const tamanhoDe = id => TAMANHOS.find(t => t.id === id) || { nome: "", medida: "" };
 const alcaDe = id => ALCAS.find(a => a.id === id);
 const unitItem = it => precoUnitario(it.modelo, it.tamanho, it.alca, it.qtd);
 
@@ -439,7 +493,7 @@ function htmlTotais(c, completo) {
         <div><span>Subtotal</span><span>${brl(c.subtotal)}</span></div>
         ${completo && cliente.modo === "envio" ? `<div><span>Frete ${c.freteInfo ? "(estimativa)" : ""}</span><span>${c.freteInfo ? (c.frete ? brl(c.frete) : "Grátis") : "informe o CEP"}</span></div>` : ""}
         ${completo && cliente.modo === "retirada" ? `<div><span>Retirada</span><span>Grátis</span></div>` : ""}
-        ${completo && c.desconto ? `<div class="verde"><span>Desconto Pix (5%)</span><span>- ${brl(c.desconto)}</span></div>` : ""}
+        ${completo && c.desconto ? `<div class="verde"><span>Desconto Pix (${Math.round(LOJA.descontoPix * 100)}%)</span><span>- ${brl(c.desconto)}</span></div>` : ""}
         <div class="total"><span>Total</span><span>${brl(completo ? c.total : c.subtotal)}</span></div>
     </div>`;
 }
@@ -453,8 +507,8 @@ function renderCarrinho() {
         corpo.innerHTML = `<div class="sucesso">
             <i class="fa-solid fa-circle-check"></i>
             <h3>Pedido ${ultimoPedido.id} enviado!</h3>
-            <p>Agora é só mandar no WhatsApp a foto do seu logo e a simulação. Assim a arte final fica perfeita.</p>
-            ${ultimoPedido.itens.some(i => simulacoes[i.arte]) ? `<button class="btn btn--leve" id="baixarTodas"><i class="fa-solid fa-download"></i> Baixar as simulações</button>` : ""}
+            <p>Sua arte foi junto com o pedido. O Cantinho vai conferir e te chamar no WhatsApp para confirmar valores, frete e a arte final.</p>
+            ${ultimoPedido.itens.some(i => simulacoes[i.arte]) ? `<button class="btn btn--leve" id="baixarTodas"><i class="fa-solid fa-download"></i> Baixar minha simulação</button>` : ""}
         </div>`;
         pe.innerHTML = `<a class="btn btn--whats btn--bloco btn--grande" href="${ultimoPedido.link}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Abrir o WhatsApp de novo</a>`;
         return;
@@ -525,7 +579,7 @@ function renderCarrinho() {
                 <p><b>${esc(cliente.nome)}</b> • ${esc(cliente.telefone)}</p>
                 <p>${cliente.modo === "retirada" ? "Retirar com o Cantinho" : esc(enderecoTexto())}</p></div>
             <div class="resumo-bloco"><button class="editar" data-ir="2">editar</button><h4>Pagamento</h4><p>${pg.nome} — ${pg.detalhe}</p></div>
-            <p class="aviso-arte"><i class="fa-solid fa-image"></i> Depois de enviar, mande a <b>foto do seu logo</b> e a simulação na mesma conversa do WhatsApp.</p>`;
+            <p class="aviso-arte aviso-arte--ok"><i class="fa-solid fa-circle-check"></i> <b>Sua arte vai junto com o pedido.</b> O Cantinho recebe o link com a simulação e o seu logo — você não precisa mandar nada.</p>`;
         pe.innerHTML = htmlTotais(c, true) + `<div class="pe-botoes"><button class="btn btn--leve btn--grande" data-ir="2"><i class="fa-solid fa-arrow-left"></i></button><button class="btn btn--whats btn--grande" id="enviarPedido"><i class="fa-brands fa-whatsapp"></i> Enviar pedido</button></div>`;
     }
 }
@@ -554,7 +608,7 @@ $("#gaveta").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     const item = b.closest(".item"), it = item && carrinho.find(x => x.id == item.dataset.id);
     if (b.dataset.iq && it) { it.qtd = Math.max(LOJA.pedidoMinimo, it.qtd + +b.dataset.iq); salvarCarrinho(); renderCarrinho(); }
-    if (b.hasAttribute("data-rem") && it) { carrinho = carrinho.filter(x => x !== it); salvarCarrinho(); renderCarrinho(); }
+    if (b.hasAttribute("data-rem") && it) { apagarArteItem(it.id); carrinho = carrinho.filter(x => x !== it); salvarCarrinho(); renderCarrinho(); }
     if (b.dataset.ir) { const d = +b.dataset.ir; if (validarEtapa(d)) { etapa = d; renderCarrinho(); $("#corpoCarrinho").scrollTop = 0; } }
     if (b.dataset.modo) { cliente.modo = b.dataset.modo; DB.salvar("cliente", cliente); renderCarrinho(); }
     if (b.dataset.pag) { pagamento = b.dataset.pag; renderCarrinho(); }
@@ -603,7 +657,19 @@ async function atualizarFrete(cep) {
 
 function enviarPedido() {
     const c = calcular(), pg = PAGAMENTOS.find(p => p.id === pagamento);
-    const id = gerarCodigo("CNT");
+    const id = gerarCodigo("CNT"), chave = gerarChave();
+    const reg = {
+        chave, pedido: id, data: new Date().toISOString(), cliente: cliente.nome,
+        itens: carrinho.map(it => {
+            const a = lerArteItem(it.id) || {}, t = tamanhoDe(it.tamanho), m = MODELOS.find(x => x.id === it.modelo);
+            return {
+                arte: it.arte, modelo: nomeModelo(it.modelo), tamanho: `${t.nome} ${t.medida}`, cor: m && m.corFixa ? "Branca" : it.cor.toUpperCase(),
+                alca: alcaDe(it.alca).nome, texto: it.texto, qtd: it.qtd,
+                sim: a.sim || it.foto, logo: a.logo || null, logoNome: a.logoNome || it.arteNome || "",
+            };
+        }),
+    };
+    const arteSalva = salvarArtePedido(reg);
     const L = [];
     L.push(`*Novo pedido — ${LOJA.nome}* 🛍️`, `Pedido: *${id}*`, "");
     L.push("*Sacolas personalizadas*");
@@ -621,18 +687,20 @@ function enviarPedido() {
     L.push(`*Total: ${brl(c.total)}*`, "");
     L.push("*Cliente*", `${cliente.nome} • ${cliente.telefone}`);
     L.push(cliente.modo === "envio" ? `Entrega: ${enderecoTexto()}` : "Entrega: vou retirar (combinar local)");
-    L.push("", `*Pagamento:* ${pg.nome}`, "", "_Vou enviar o logo e a simulação aqui na conversa._");
+    L.push("", `*Pagamento:* ${pg.nome}`);
+    if (arteSalva) L.push("", `🖼️ *Ver a arte (simulação + logo):*`, linkArte(chave));
     const link = linkWhats(LOJA.whatsapp, L.join("\n"));
 
     const pedidos = DB.ler("pedidos", []);
     pedidos.unshift({
-        id, data: new Date().toISOString(), status: "novo", cliente: { ...cliente }, pagamento: pg.nome,
+        id, arte: arteSalva ? chave : null, data: new Date().toISOString(), status: "novo", cliente: { ...cliente }, pagamento: pg.nome,
         itens: carrinho.map(it => ({ arte: it.arte, modelo: nomeModelo(it.modelo), tamanho: tamanhoDe(it.tamanho).nome + " " + tamanhoDe(it.tamanho).medida, cor: it.cor, alca: alcaDe(it.alca).nome, texto: it.texto, qtd: it.qtd, unit: unitItem(it), foto: it.foto })),
         subtotal: c.subtotal, frete: c.frete, desconto: c.desconto, total: c.total,
     });
     DB.salvar("pedidos", pedidos.slice(0, 200));
 
     ultimoPedido = { id, link, itens: carrinho.map(it => ({ arte: it.arte })) };
+    carrinho.forEach(it => apagarArteItem(it.id));
     carrinho = []; salvarCarrinho();
     window.open(link, "_blank");
     renderCarrinho();

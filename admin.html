@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin.css?v=20261204a">
 </head>
 <body>
 
@@ -71,6 +71,29 @@
             <div id="listaMov"></div>
         </section>
 
+        <!-- SACOLAS (preços e produtos do site) -->
+        <section class="tela" id="tela-sacolas" hidden>
+            <div class="estoque-topo">
+                <h2>Sacolas do site</h2>
+                <button class="btn btn--primario btn--peq" id="novoModelo"><i class="fa-solid fa-plus"></i> Novo modelo</button>
+            </div>
+            <p class="ajuda">Tudo o que você muda aqui aparece no site na hora: fotos, medidas e preços.</p>
+            <div id="listaModelosAdm"></div>
+
+            <div class="estoque-topo" style="margin-top:1.6rem">
+                <h2>Tamanhos</h2>
+                <button class="btn btn--leve btn--peq" id="novoTamanho"><i class="fa-solid fa-plus"></i> Novo tamanho</button>
+            </div>
+            <p class="ajuda">As medidas aparecem no site e deixam a simulação do tamanho certo.</p>
+            <div id="listaTamanhosAdm"></div>
+
+            <h2 class="titulo">Regras de venda</h2>
+            <form class="bloco-form" id="formRegras" novalidate></form>
+
+            <h2 class="titulo">Dados da loja</h2>
+            <form class="bloco-form" id="formLoja" novalidate></form>
+        </section>
+
         <!-- ESTOQUE -->
         <section class="tela" id="tela-estoque" hidden>
             <div class="estoque-topo">
@@ -85,6 +108,7 @@
     <nav class="abas">
         <button class="ativo" data-tela="inicio"><i class="fa-solid fa-house"></i>Início</button>
         <button data-tela="caixa"><i class="fa-solid fa-wallet"></i>Entradas e saídas</button>
+        <button data-tela="sacolas"><i class="fa-solid fa-tags"></i>Sacolas e preços</button>
         <button data-tela="estoque"><i class="fa-solid fa-boxes-stacked"></i>Estoque</button>
     </nav>
 </div>
@@ -97,7 +121,8 @@
 
 <div class="aviso-toast" id="toast" role="status"></div>
 
-<script src="dados.js"></script>
-<script src="admin.js"></script>
+<script src="dados.js?v=20261204a"></script>
+<script src="admin.js?v=20261204a"></script>
+<script src="admin-sacolas.js?v=20261204a"></script>
 </body>
 </html>

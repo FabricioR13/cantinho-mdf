@@ -112,7 +112,8 @@ function faixaDe(qtd) {
 function precoUnitario(modeloId, tamanhoId, alcaId, qtd) {
     const m = MODELOS.find(x => x.id === modeloId);
     const a = ALCAS.find(x => x.id === alcaId) || ALCAS[0];
-    const base = m.precos[tamanhoId] + a.extra;
+    if (!m) return 0;
+    const base = (m.precos[tamanhoId] || 0) + a.extra;
     return Math.round(base * (1 - faixaDe(qtd).desconto) * 100) / 100;
 }
 
@@ -131,3 +132,34 @@ const DB = {
 const brl = v => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const gerarCodigo = pref => pref + "-" + Math.floor(1000 + Math.random() * 9000);
+const gerarChave = (n = 12) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+
+// ─── Catálogo editado no painel (aba "Sacolas") ──────────────────────────────
+// O painel grava tudo numa folha só ("catalogo"); o site lê essa folha e, se não
+// existir, usa os valores acima.
+const CATALOGO_PADRAO = JSON.parse(JSON.stringify({
+    loja: LOJA, faixas: FAIXAS, tamanhos: TAMANHOS, modelos: MODELOS,
+    cetimExtra: ALCAS.find(a => a.id === "cetim").extra,
+}));
+function rotularFaixas() {
+    if (!FAIXAS.length) FAIXAS.push({ min: LOJA.pedidoMinimo, desconto: 0 });
+    FAIXAS.sort((a, b) => a.min - b.min);
+    FAIXAS[0].min = LOJA.pedidoMinimo;
+    FAIXAS.forEach((f, i) => {
+        const prox = FAIXAS[i + 1];
+        f.rotulo = prox ? `${f.min} a ${prox.min - 1} un.` : `${f.min} un. ou mais`;
+    });
+}
+function aplicarCatalogo(c) {
+    if (c) {
+        if (c.loja) Object.assign(LOJA, c.loja);
+        if (Array.isArray(c.faixas) && c.faixas.length) FAIXAS.splice(0, FAIXAS.length, ...c.faixas);
+        if (Array.isArray(c.tamanhos) && c.tamanhos.length) TAMANHOS.splice(0, TAMANHOS.length, ...c.tamanhos);
+        if (Array.isArray(c.modelos) && c.modelos.length) MODELOS.splice(0, MODELOS.length, ...c.modelos);
+        if (typeof c.cetimExtra === "number") ALCAS.find(a => a.id === "cetim").extra = c.cetimExtra;
+    }
+    rotularFaixas();
+}
+const modelosAtivos = () => MODELOS.filter(m => m.ativo !== false && TAMANHOS.some(t => m.precos[t.id] > 0));
+const tamanhosDoModelo = m => TAMANHOS.filter(t => m && m.precos[t.id] > 0);
+aplicarCatalogo(DB.ler("catalogo", null));

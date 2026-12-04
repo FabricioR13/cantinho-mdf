@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arte do pedido | O Cantinho</title>
+    <meta name="robots" content="noindex">
+    <meta property="og:title" content="🖼️ Arte do pedido — O Cantinho">
+    <meta property="og:description" content="Simulação da sacola e logo enviado pelo cliente.">
+    <meta property="og:image" content="https://fabricior13.github.io/cantinho-mdf/assets/og-cantinho.jpg">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root { --fundo: #f6f2ec; --fundo-2: #efe8de; --sup: #fff; --texto: #2b2622; --suave: #786d63; --linha: #e4dbcf; --madeira: #6b4a32; --escura: #3f2c1f; --verde: #3f5f3a; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Inter", system-ui, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+        img { display: block; max-width: 100%; }
+        .cab { display: flex; align-items: center; gap: .7rem; padding: .8rem 16px; background: var(--escura); color: #fff; }
+        .cab img { width: 40px; height: 40px; border-radius: 50%; }
+        .cab strong { display: block; font-family: "Fraunces", serif; font-size: 1.1rem; }
+        .cab small { color: #cdbba8; font-size: .78rem; }
+        main { max-width: 980px; margin: auto; padding: 1.2rem 16px 3rem; }
+        h1 { font-family: "Fraunces", serif; font-size: 1.5rem; margin-bottom: .2rem; }
+        .sub { color: var(--suave); font-size: .9rem; margin-bottom: 1.2rem; }
+        .item { background: var(--sup); border: 1px solid var(--linha); border-radius: 18px; padding: 1rem; margin-bottom: 1.2rem; }
+        .item h2 { font-size: 1.05rem; margin-bottom: .2rem; }
+        .item .det { color: var(--suave); font-size: .86rem; margin-bottom: .9rem; }
+        .imgs { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; }
+        figure { display: flex; flex-direction: column; gap: .5rem; }
+        figcaption { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); font-weight: 600; }
+        .quadro { border-radius: 14px; overflow: hidden; border: 1px solid var(--linha); background: var(--fundo-2); }
+        .xadrez { background-color: #fff; background-image: linear-gradient(45deg, #eee 25%, transparent 25%), linear-gradient(-45deg, #eee 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #eee 75%), linear-gradient(-45deg, transparent 75%, #eee 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; display: grid; place-items: center; min-height: 220px; padding: 1rem; }
+        .xadrez img { max-height: 320px; object-fit: contain; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .7rem 1rem; border-radius: 999px; font-weight: 600; font-size: .9rem; text-decoration: none; border: 0; cursor: pointer; font-family: inherit; }
+        .btn--primario { background: var(--escura); color: #fff; }
+        .btn--leve { background: var(--fundo-2); color: var(--escura); }
+        .vazio { background: var(--sup); border: 1px dashed var(--linha); border-radius: 18px; padding: 2rem 1.2rem; text-align: center; color: var(--suave); }
+        .vazio i { font-size: 2rem; color: #c8a27a; margin-bottom: .8rem; }
+        .aviso { font-size: .82rem; color: var(--suave); margin-top: .4rem; }
+        @media (max-width: 700px) { .imgs { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<header class="cab">
+    <img src="assets/logo.png" alt="">
+    <div><strong>Arte do pedido</strong><small>O Cantinho • Itens Personalizados</small></div>
+</header>
+<main id="conteudo"></main>
+
+<script src="dados.js"></script>
+<script>
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const chave = new URLSearchParams(location.search).get("a") || "";
+    const reg = /^[a-z0-9]{8,32}$/.test(chave) ? DB.ler("arte_" + chave, null) : null;
+    const main = document.getElementById("conteudo");
+
+    if (!reg) {
+        main.innerHTML = `<div class="vazio"><i class="fa-solid fa-image"></i>
+            <h1>Arte não encontrada</h1>
+            <p>Confira se o link chegou completo.</p>
+            <p class="aviso">Na demonstração, a arte fica guardada só no aparelho onde o pedido foi feito. Na versão final ela fica salva na nuvem e abre em qualquer celular.</p></div>`;
+    } else {
+        const data = new Date(reg.data).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+        const ext = d => (d && d.startsWith("data:image/png")) ? "png" : "jpg";
+        main.innerHTML = `<h1>Pedido ${esc(reg.pedido)}</h1>
+            <p class="sub">${esc(reg.cliente)} • ${data}</p>
+            ${reg.itens.map((i, n) => `
+            <section class="item">
+                <h2>${n + 1}) ${esc(i.modelo)} — ${esc(i.tamanho)}</h2>
+                <p class="det">${i.qtd} un. • Cor ${esc(i.cor)} • ${esc(i.alca)}${i.texto ? ` • Texto: "${esc(i.texto)}"` : ""} • ${esc(i.arte)}</p>
+                <div class="imgs">
+                    <figure><figcaption>Simulação do cliente</figcaption>
+                        <div class="quadro"><img src="${i.sim}" alt="Simulação da sacola"></div>
+                        <a class="btn btn--leve" download="simulacao-${esc(i.arte)}.jpg" href="${i.sim}"><i class="fa-solid fa-download"></i> Baixar simulação</a>
+                    </figure>
+                    <figure><figcaption>Logo enviado (arquivo original)</figcaption>
+                        ${i.logo ? `<div class="quadro xadrez"><img src="${i.logo}" alt="Logo do cliente"></div>
+                        <a class="btn btn--primario" download="logo-${esc(i.arte)}.${ext(i.logo)}" href="${i.logo}"><i class="fa-solid fa-download"></i> Baixar logo</a>
+                        ${i.logoNome ? `<p class="aviso">Arquivo: ${esc(i.logoNome)}</p>` : ""}`
+                        : `<div class="vazio">Logo não disponível. Peça o arquivo ao cliente.</div>`}
+                    </figure>
+                </div>
+            </section>`).join("")}`;
+    }
+</script>
+</body>
+</html>

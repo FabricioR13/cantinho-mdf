@@ -77,6 +77,7 @@ function render() {
     if (tela === "inicio") renderInicio();
     if (tela === "caixa") renderCaixa();
     if (tela === "estoque") renderEstoque();
+    if (tela === "sacolas") renderSacolas();
 }
 
 // ─── INÍCIO ───
@@ -101,6 +102,7 @@ function renderInicio() {
             <div class="pedido__itens">${p.itens.map(i => `<figure><img src="${i.foto}" alt=""><figcaption>${i.qtd}× ${esc(i.modelo)}<br>${esc(i.tamanho)} • ${i.arte}</figcaption></figure>`).join("")}</div>
             <div class="pedido__total">Total ${brl(p.total)}</div>
             <div class="pedido__acoes">
+                ${p.arte ? `<a class="btn btn--leve" target="_blank" rel="noopener" href="arte.html?a=${p.arte}"><i class="fa-solid fa-image"></i> Ver arte</a>` : ""}
                 ${p.status === "novo" ? `<button class="btn btn--entrada" data-pago><i class="fa-solid fa-check"></i> Recebi o pagamento</button>` : ""}
                 ${tel ? `<a class="btn btn--leve" target="_blank" rel="noopener" href="https://wa.me/${tel.length <= 11 ? "55" + tel : tel}"><i class="fa-brands fa-whatsapp"></i> Cliente</a>` : ""}
                 ${p.status === "novo" ? `<button class="btn btn--perigo" data-cancelar>Cancelar</button>` : ""}
