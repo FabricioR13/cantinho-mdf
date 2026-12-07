@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dados para o contrato | TF Solutions</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0b0d1a">
+    <meta property="og:title" content="📄 Dados para o contrato — TF Solutions">
+    <meta property="og:description" content="Preencha seus dados para a elaboração do contrato do seu catálogo. Leva 2 minutos.">
+    <meta property="og:image" content="https://fabricior13.github.io/cantinho-mdf/assets/tf-solutions-logo.jpg">
+    <meta property="og:url" content="https://fabricior13.github.io/cantinho-mdf/contrato.html">
+    <link rel="icon" type="image/jpeg" href="assets/tf-solutions-logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --fundo: #0b0d1a; --cartao: #141729; --cartao-2: #1b1f36; --linha: #2a2f4f;
+            --texto: #eef0ff; --suave: #a3a8c9; --roxo: #a855f7; --rosa: #ec4899; --ciano: #22d3ee;
+            --erro: #fb7185; --ok: #34d399;
+            --grad: linear-gradient(135deg, var(--roxo), var(--rosa) 55%, var(--ciano));
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Inter", system-ui, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.5; -webkit-font-smoothing: antialiased;
+            background-image: radial-gradient(circle at 15% -10%, rgba(168, 85, 247, .25), transparent 45%), radial-gradient(circle at 100% 30%, rgba(34, 211, 238, .12), transparent 40%); background-attachment: fixed; }
+        main { max-width: 560px; margin: auto; padding: 24px 16px 48px; }
+        .topo { text-align: center; margin-bottom: 1.6rem; }
+        .topo img { width: 96px; height: auto; border-radius: 18px; margin: 0 auto .9rem; display: block; box-shadow: 0 10px 40px rgba(168, 85, 247, .35); }
+        .topo h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+        .topo h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .topo p { color: var(--suave); font-size: .92rem; margin-top: .4rem; }
+        .bloco { background: var(--cartao); border: 1px solid var(--linha); border-radius: 18px; padding: 1.2rem; margin-bottom: 1rem; }
+        .bloco h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; color: var(--ciano); margin-bottom: 1rem; font-weight: 700; }
+        .campo { margin-bottom: .95rem; }
+        .campo:last-child { margin-bottom: 0; }
+        label { display: block; font-size: .86rem; font-weight: 600; margin-bottom: .35rem; }
+        label small { color: var(--suave); font-weight: 400; }
+        input, select { width: 100%; font: inherit; font-size: 1rem; color: var(--texto); background: var(--cartao-2); border: 1.5px solid var(--linha); border-radius: 12px; padding: .8rem .9rem; outline: none; transition: border-color .2s, box-shadow .2s; }
+        input::placeholder { color: #6b7096; }
+        input:focus, select:focus { border-color: var(--roxo); box-shadow: 0 0 0 3px rgba(168, 85, 247, .2); }
+        input.invalido { border-color: var(--erro); }
+        .msg { color: var(--erro); font-size: .78rem; margin-top: .3rem; min-height: 0; }
+        .duas { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+        .rua { display: grid; grid-template-columns: 1fr 100px; gap: .7rem; }
+        .valores .linha { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px dashed var(--linha); font-size: .92rem; }
+        .valores .linha:last-of-type { border: 0; }
+        .valores .linha span { color: var(--suave); }
+        .valores .linha b { white-space: nowrap; }
+        .valores .total { font-weight: 800; font-size: 1.05rem; }
+        .valores .sub { font-size: .84rem; padding-left: .8rem; }
+        .aceite { display: flex; gap: .7rem; align-items: flex-start; font-size: .88rem; font-weight: 500; margin-top: 1rem; cursor: pointer; }
+        .aceite input { width: 20px; height: 20px; flex: none; margin-top: .1rem; accent-color: var(--roxo); }
+        button { width: 100%; font: inherit; font-weight: 700; font-size: 1.02rem; color: #fff; border: 0; border-radius: 14px; padding: 1rem; cursor: pointer; background: var(--grad); box-shadow: 0 10px 30px rgba(236, 72, 153, .3); display: flex; align-items: center; justify-content: center; gap: .6rem; }
+        button:active { transform: scale(.99); }
+        .seguro { text-align: center; color: var(--suave); font-size: .78rem; margin-top: .8rem; }
+        .ok { display: none; text-align: center; padding: 2rem 1rem; }
+        .ok.ver { display: block; }
+        .ok b { font-size: 1.3rem; display: block; margin: .6rem 0; }
+        .ok p { color: var(--suave); font-size: .92rem; margin-bottom: 1rem; }
+        .ok a { color: var(--ciano); font-weight: 600; }
+        .rodape { text-align: center; color: #6b7096; font-size: .75rem; margin-top: 1.6rem; }
+        .rodape a { color: var(--suave); }
+        @media (max-width: 400px) { .duas { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<main>
+    <header class="topo">
+        <img src="assets/tf-solutions-logo.jpg" alt="TF Solutions">
+        <h1>Dados para o <span>contrato</span></h1>
+        <p>Catálogo online O Cantinho • Preencha e toque em enviar. Leva 2 minutos.</p>
+    </header>
+
+    <form id="form" novalidate>
+        <section class="bloco">
+            <h2>Responsável</h2>
+            <div class="campo"><label for="nome">Nome completo</label><input id="nome" autocomplete="name" required></div>
+            <div class="duas">
+                <div class="campo"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required></div>
+                <div class="campo"><label for="nasc">Data de nascimento <small>(opcional)</small></label><input id="nasc" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10"></div>
+            </div>
+        </section>
+
+        <section class="bloco">
+            <h2>Empresa</h2>
+            <div class="campo"><label for="empresa">Nome da empresa no contrato</label><input id="empresa" placeholder="Ex: O Cantinho Itens Personalizados" required></div>
+            <div class="campo"><label for="cnpj">CNPJ <small>(se tiver)</small></label><input id="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18"></div>
+        </section>
+
+        <section class="bloco">
+            <h2>Endereço</h2>
+            <div class="campo"><label for="cep">CEP</label><input id="cep" inputmode="numeric" placeholder="00000-000" maxlength="9" required><div class="msg" id="msgCep"></div></div>
+            <div class="rua">
+                <div class="campo"><label for="rua">Rua</label><input id="rua" autocomplete="address-line1" required></div>
+                <div class="campo"><label for="numero">Número</label><input id="numero" required></div>
+            </div>
+            <div class="campo"><label for="compl">Complemento <small>(opcional)</small></label><input id="compl"></div>
+            <div class="campo"><label for="bairro">Bairro</label><input id="bairro" required></div>
+            <div class="rua">
+                <div class="campo"><label for="cidade">Cidade</label><input id="cidade" required></div>
+                <div class="campo"><label for="uf">UF</label><input id="uf" maxlength="2" required></div>
+            </div>
+        </section>
+
+        <section class="bloco">
+            <h2>Contato</h2>
+            <div class="campo"><label for="email">E-mail</label><input id="email" type="email" inputmode="email" autocomplete="email" required></div>
+            <div class="campo"><label for="whats">WhatsApp</label><input id="whats" type="tel" inputmode="numeric" placeholder="(51) 99999-9999" required></div>
+        </section>
+
+        <section class="bloco valores">
+            <h2>Valores e pagamento</h2>
+            <div class="linha total"><span>Implantação</span><b>R$ 247,00</b></div>
+            <div class="linha sub"><span>Catálogo com painel</span><b>R$ 197,00</b></div>
+            <div class="linha sub"><span>Frete automático (SuperFrete)</span><b>R$ 50,00</b></div>
+            <div class="linha sub"><span>20% na assinatura do contrato</span><b>R$ 49,40</b></div>
+            <div class="linha sub"><span>80% na entrega do catálogo</span><b>R$ 197,60</b></div>
+            <div class="linha total"><span>Mensalidade</span><b>R$ 67,00</b></div>
+            <div class="linha sub"><span>Manutenção e suporte</span><b>R$ 57,00</b></div>
+            <div class="linha sub"><span>Acompanhamento do frete automático</span><b>R$ 10,00</b></div>
+            <div class="campo" style="margin-top:1rem">
+                <label for="dia">Melhor dia para o vencimento da mensalidade</label>
+                <select id="dia" required>
+                    <option value="">Escolha o dia</option>
+                    <option>5</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option>
+                </select>
+            </div>
+            <label class="aceite"><input type="checkbox" id="aceite"> Confirmo os valores e a forma de pagamento acima.</label>
+            <div class="msg" id="msgAceite"></div>
+        </section>
+
+        <button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.4.2.5.3.1.1.1.7-.1 1.2z"/></svg> Enviar pelo WhatsApp</button>
+        <p class="seguro">🔒 Seus dados vão direto para o WhatsApp da TF Solutions e não ficam salvos neste site.</p>
+    </form>
+
+    <div class="ok" id="ok">
+        <div style="font-size:2.6rem">✅</div>
+        <b>Quase lá!</b>
+        <p>O WhatsApp abriu com os seus dados prontos. É só tocar em <strong>enviar</strong> na conversa.</p>
+        <p><a href="#" id="reabrir">Não abriu? Toque aqui</a></p>
+    </div>
+
+    <p class="rodape">TF Solutions • <a href="https://www.tfsolutions.com.br" target="_blank" rel="noopener">www.tfsolutions.com.br</a></p>
+</main>
+
+<script>
+    const WHATS_TF = "5551982165186";
+    const $ = s => document.querySelector(s);
+    const so = v => v.replace(/\D/g, "");
+
+    // Máscaras
+    const mascaras = {
+        cpf: v => so(v).slice(0, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"),
+        cnpj: v => so(v).slice(0, 14).replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2"),
+        cep: v => so(v).slice(0, 8).replace(/(\d{5})(\d)/, "$1-$2"),
+        nasc: v => so(v).slice(0, 8).replace(/(\d{2})(\d)/, "$1/$2").replace(/(\d{2})(\d)/, "$1/$2"),
+        whats: v => { let d = so(v); if (d.length > 11 && d.startsWith("55")) d = d.slice(2); d = d.slice(0, 11);
+            return d.length > 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d; },
+        uf: v => v.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase(),
+    };
+    Object.keys(mascaras).forEach(id => $("#" + id).addEventListener("input", e => { e.target.value = mascaras[id](e.target.value); e.target.classList.remove("invalido"); }));
+    document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", () => el.classList.remove("invalido")));
+
+    // CEP preenche o endereço
+    $("#cep").addEventListener("input", async e => {
+        const c = so(e.target.value);
+        $("#msgCep").textContent = "";
+        if (c.length !== 8) return;
+        try {
+            const d = await (await fetch(`https://viacep.com.br/ws/${c}/json/`)).json();
+            if (d.erro) { $("#msgCep").textContent = "CEP não encontrado. Preencha o endereço abaixo."; return; }
+            if (d.logradouro) $("#rua").value = d.logradouro;
+            if (d.bairro) $("#bairro").value = d.bairro;
+            $("#cidade").value = d.localidade || ""; $("#uf").value = d.uf || "";
+            $("#numero").focus();
+        } catch (_) { /* sem internet: preenche à mão */ }
+    });
+
+    // Validações
+    function cpfValido(c) {
+        c = so(c); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
+        for (const t of [9, 10]) {
+            let s = 0; for (let i = 0; i < t; i++) s += +c[i] * (t + 1 - i);
+            if (((s * 10) % 11) % 10 !== +c[t]) return false;
+        }
+        return true;
+    }
+    function cnpjValido(c) {
+        c = so(c); if (c.length !== 14 || /^(\d)\1+$/.test(c)) return false;
+        const calc = n => { let s = 0, p = n - 7; for (let i = 0; i < n; i++) { s += +c[i] * p--; if (p < 2) p = 9; } const r = s % 11; return r < 2 ? 0 : 11 - r; };
+        return calc(12) === +c[12] && calc(13) === +c[13];
+    }
+    function marcar(id) { const el = $("#" + id); el.classList.add("invalido"); return el; }
+
+    let link = "";
+    $("#form").addEventListener("submit", e => {
+        e.preventDefault();
+        const v = id => $("#" + id).value.trim();
+        const erros = [];
+        ["nome", "empresa", "rua", "numero", "bairro", "cidade"].forEach(id => { if (v(id).length < 2 && !(id === "numero" && v(id))) erros.push(marcar(id)); });
+        if (!cpfValido(v("cpf"))) erros.push(marcar("cpf"));
+        if (v("cnpj") && !cnpjValido(v("cnpj"))) erros.push(marcar("cnpj"));
+        if (so(v("cep")).length !== 8) erros.push(marcar("cep"));
+        if (v("uf").length !== 2) erros.push(marcar("uf"));
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) erros.push(marcar("email"));
+        if (so(v("whats")).length < 10) erros.push(marcar("whats"));
+        if (!v("dia")) erros.push(marcar("dia"));
+        $("#msgAceite").textContent = $("#aceite").checked ? "" : "Marque a confirmação dos valores para enviar.";
+        if (erros.length) { erros[0].focus(); erros[0].scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+        if (!$("#aceite").checked) return;
+
+        const L = [
+            "*📄 Dados para o contrato — Catálogo O Cantinho*", "",
+            "*Responsável*", `Nome: ${v("nome")}`, `CPF: ${v("cpf")}`,
+        ];
+        if (v("nasc")) L.push(`Nascimento: ${v("nasc")}`);
+        L.push("", "*Empresa*", `Nome no contrato: ${v("empresa")}`, `CNPJ: ${v("cnpj") || "não tem"}`,
+            "", "*Endereço*", `${v("rua")}, ${v("numero")}${v("compl") ? " - " + v("compl") : ""}`, `${v("bairro")} — ${v("cidade")}/${v("uf")}`, `CEP: ${v("cep")}`,
+            "", "*Contato*", `E-mail: ${v("email")}`, `WhatsApp: ${v("whats")}`,
+            "", "*Valores*", "Implantação: R$ 247,00 (20% = R$ 49,40 na assinatura + 80% = R$ 197,60 na entrega)",
+            "Mensalidade: R$ 67,00", `Vencimento da mensalidade: dia ${v("dia")}`, "", "✅ Confirmo os valores e a forma de pagamento.");
+        link = `https://wa.me/${WHATS_TF}?text=${encodeURIComponent(L.join("\n"))}`;
+        window.open(link, "_blank");
+        $("#form").style.display = "none"; $("#ok").classList.add("ver"); scrollTo(0, 0);
+    });
+    $("#reabrir").addEventListener("click", e => { e.preventDefault(); if (link) location.href = link; });
+</script>
+</body>
+</html>
