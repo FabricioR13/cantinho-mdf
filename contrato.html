@@ -111,7 +111,7 @@
 
         <section class="bloco valores">
             <h2>Valores e pagamento</h2>
-            <div class="linha total"><span>Implantação</span><b>R$ 247,00</b></div>
+            <div class="linha total"><span>Implementação</span><b>R$ 247,00</b></div>
             <div class="linha sub"><span>Catálogo com painel</span><b>R$ 197,00</b></div>
             <div class="linha sub"><span>Frete automático (SuperFrete)</span><b>R$ 50,00</b></div>
             <div class="linha sub"><span>20% na assinatura do contrato</span><b>R$ 49,40</b></div>
@@ -218,7 +218,7 @@
         L.push("", "*Empresa*", `Nome no contrato: ${v("empresa")}`, `CNPJ: ${v("cnpj") || "não tem"}`,
             "", "*Endereço*", `${v("rua")}, ${v("numero")}${v("compl") ? " - " + v("compl") : ""}`, `${v("bairro")} — ${v("cidade")}/${v("uf")}`, `CEP: ${v("cep")}`,
             "", "*Contato*", `E-mail: ${v("email")}`, `WhatsApp: ${v("whats")}`,
-            "", "*Valores*", "Implantação: R$ 247,00 (20% = R$ 49,40 na assinatura + 80% = R$ 197,60 na entrega)",
+            "", "*Valores*", "Implementação: R$ 247,00 (20% = R$ 49,40 na assinatura + 80% = R$ 197,60 na entrega)",
             "Mensalidade: R$ 67,00", `Vencimento da mensalidade: dia ${v("dia")}`, "", "✅ Confirmo os valores e a forma de pagamento.");
         link = `https://wa.me/${WHATS_TF}?text=${encodeURIComponent(L.join("\n"))}`;
         window.open(link, "_blank");
