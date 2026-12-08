@@ -164,3 +164,8 @@ img { display: block; }
 .chk { display: flex; gap: .5rem; align-items: center; font-size: .88rem; margin-bottom: .9rem; }
 textarea { font: inherit; width: 100%; padding: .8rem .9rem; border: 1px solid var(--linha); border-radius: 12px; background: var(--sup); resize: vertical; min-height: 70px; }
 .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.est__ficha { color: var(--madeira) !important; font-weight: 500; }
+.pac-linha { grid-template-columns: 1fr 90px 40px; }
+.pac-linha select { padding: .7rem; border: 1px solid var(--linha); border-radius: 12px; background: var(--sup); font: inherit; width: 100%; }
+.resumo-pac { background: var(--fundo-2); border-radius: 12px; padding: .8rem .9rem; font-size: .86rem; margin-bottom: .9rem; }
+.resumo-pac div + div { margin-top: .2rem; }

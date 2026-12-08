@@ -32,10 +32,28 @@ function semear() {
     DB.salvar("semeado", true);
 }
 
+// Produtos reais do Cantinho (medidas e peso por unidade informados pelo cliente)
+const PRODUTOS_CANTINHO = [
+    { nome: "Sacola G", medidas: { w: 28, h: 21, d: 10 }, pesoG: 44 },
+    { nome: "Sacola M", medidas: { w: 21, h: 21, d: 7 }, pesoG: 34 },
+    { nome: "Sacola Vertical", medidas: { w: 19, h: 33, d: 8 }, pesoG: 47 },
+    { nome: "Caixa joia", medidas: { w: 9, h: 8, d: 4 }, pesoG: 15 },
+    { nome: "Caixa iPhone", medidas: { w: 18, h: 9, d: 2.5 }, pesoG: 30 },
+];
+function atualizarEstoqueV2() {
+    if (DB.ler("estoqueV2", false)) return;
+    let lista = DB.ler("estoque", []).filter(i => !/^Sacola lisa branca/.test(i.nome));
+    PRODUTOS_CANTINHO.forEach((p, n) => {
+        if (!lista.some(i => i.nome === p.nome)) lista.push({ id: Date.now() + n, unidade: "un.", qtd: 0, minimo: 0, ...p });
+    });
+    DB.salvar("estoque", lista);
+    DB.salvar("estoqueV2", true);
+}
+
 // ─── Login (demonstração) ───
 function entrar() {
     $("#telaLogin").hidden = true; $("#app").hidden = false;
-    semear(); render();
+    semear(); atualizarEstoqueV2(); render();
 }
 $("#formLogin").addEventListener("submit", e => {
     e.preventDefault();
@@ -88,7 +106,7 @@ function renderInicio() {
         <div class="cartao"><small>Saiu</small><b class="vermelho">${brl(t.sai)}</b></div>
         <div class="cartao cartao--saldo"><small>Sobrou no mês</small><b>${brl(t.saldo)}</b></div>`;
 
-    const baixos = DB.ler("estoque", []).filter(i => i.qtd <= i.minimo);
+    const baixos = DB.ler("estoque", []).filter(i => (i.minimo > 0 && i.qtd <= i.minimo));
     $("#alertasEstoque").innerHTML = baixos.length ? `<div class="alerta"><i class="fa-solid fa-triangle-exclamation"></i><div><b>Repor estoque:</b> ${baixos.map(i => `${esc(i.nome)} (${i.qtd} ${esc(i.unidade)})`).join(", ")}</div></div>` : "";
 
     const pedidos = DB.ler("pedidos", []);
@@ -204,11 +222,11 @@ function abrirMov(tipo, mov) {
 
 // ─── ESTOQUE ───
 function renderEstoque() {
-    const itens = DB.ler("estoque", []).sort((a, b) => (a.qtd <= a.minimo ? 0 : 1) - (b.qtd <= b.minimo ? 0 : 1) || a.nome.localeCompare(b.nome));
+    const itens = DB.ler("estoque", []).sort((a, b) => ((a.minimo > 0 && a.qtd <= a.minimo) ? 0 : 1) - ((b.minimo > 0 && b.qtd <= b.minimo) ? 0 : 1) || a.nome.localeCompare(b.nome));
     $("#listaEstoque").innerHTML = itens.length ? itens.map(i => {
-        const baixo = i.qtd <= i.minimo;
+        const baixo = (i.minimo > 0 && i.qtd <= i.minimo);
         return `<div class="est ${baixo ? "est--baixo" : ""}" data-est="${i.id}">
-            <div class="est__txt"><b>${esc(i.nome)}</b><small>${baixo ? `<span class="aviso"><i class="fa-solid fa-triangle-exclamation"></i> Repor</span> • ` : ""}mínimo ${i.minimo} ${esc(i.unidade)}</small></div>
+            <div class="est__txt"><b>${esc(i.nome)}</b>${i.medidas || i.pesoG ? `<small class="est__ficha">${i.medidas ? textoMedidas(i.medidas) : ""}${i.medidas && i.pesoG ? " • " : ""}${i.pesoG ? fmtNum(i.pesoG) + " g/un." : ""}</small>` : ""}<small>${baixo ? `<span class="aviso"><i class="fa-solid fa-triangle-exclamation"></i> Repor</span> • ` : ""}mínimo ${i.minimo} ${esc(i.unidade)}</small></div>
             <div class="est__ctrl">
                 <button data-d="-1" aria-label="Dar baixa">−</button>
                 <button class="est__qtd" data-ajustar><b>${i.qtd}</b><small>${esc(i.unidade)}</small></button>
@@ -217,6 +235,7 @@ function renderEstoque() {
             <button class="est__editar" data-editar aria-label="Editar"><i class="fa-solid fa-pen"></i></button>
         </div>`;
     }).join("") : `<div class="vazio">Nenhum item no estoque ainda.</div>`;
+    renderPacotes();
 }
 $("#listaEstoque").addEventListener("click", e => {
     const card = e.target.closest("[data-est]"); if (!card) return;
@@ -254,6 +273,13 @@ function abrirItem(item) {
             <div class="campo"><label for="fUn">Unidade</label><select id="fUn">${["un.", "m", "folhas", "rolos", "kg", "pacotes"].map(u => `<option ${item?.unidade === u ? "selected" : ""}>${u}</option>`).join("")}</select></div>
         </div>
         <div class="campo"><label for="fMin">Avisar quando ficar abaixo de</label><input id="fMin" type="number" min="0" inputmode="numeric" value="${item?.minimo ?? ""}"></div>
+        <div class="campo"><label>Medidas em cm <small style="font-weight:400;color:var(--suave)">(opcional — largura × altura × fundo)</small></label>
+            <div class="tres">
+                <input id="fW" inputmode="decimal" placeholder="Largura" aria-label="Largura" value="${item?.medidas ? fmtNum(item.medidas.w) : ""}">
+                <input id="fH" inputmode="decimal" placeholder="Altura" aria-label="Altura" value="${item?.medidas ? fmtNum(item.medidas.h) : ""}">
+                <input id="fD" inputmode="decimal" placeholder="Fundo" aria-label="Fundo" value="${item?.medidas ? fmtNum(item.medidas.d) : ""}">
+            </div></div>
+        <div class="campo"><label for="fPeso">Peso de cada unidade (gramas) <small style="font-weight:400;color:var(--suave)">(usado no frete)</small></label><input id="fPeso" inputmode="decimal" placeholder="Ex: 44" value="${item?.pesoG ? fmtNum(item.pesoG) : ""}"></div>
         <div class="folha__botoes">
             ${item ? `<button type="button" class="btn btn--perigo" id="fExcluir"><i class="fa-solid fa-trash"></i></button>` : `<button type="button" class="btn btn--leve" data-fechar>Cancelar</button>`}
             <button class="btn btn--primario">Salvar</button>
@@ -261,7 +287,11 @@ function abrirItem(item) {
         const nome = $("#fNome").value.trim();
         if (!nome) return toast("Escreva o nome do item");
         const lista = DB.ler("estoque", []);
+        const w = numBR($("#fW").value), h = numBR($("#fH").value), d = numBR($("#fD").value), peso = numBR($("#fPeso").value);
+        if ((w || h || d) && !(w > 0 && h > 0 && d > 0)) return toast("Preencha as três medidas ou deixe todas vazias");
         const novo = { id: item?.id || Date.now(), nome, qtd: parseInt($("#fQtdI").value) || 0, unidade: $("#fUn").value, minimo: parseInt($("#fMin").value) || 0 };
+        if (w > 0) novo.medidas = { w, h, d };
+        if (peso > 0) novo.pesoG = peso;
         const i = lista.findIndex(x => x.id === novo.id);
         if (i >= 0) lista[i] = novo; else lista.push(novo);
         DB.salvar("estoque", lista); fecharFolha(); toast("Item salvo ✓"); render();
@@ -277,3 +307,107 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !folha.hid
 
 // Já logado nesta sessão?
 try { if (sessionStorage.getItem("cantinho_logado") === "1") entrar(); } catch (_) {}
+
+// ─── Medidas, pesos e pacotes de envio ───
+const numBR = v => { let s = String(v || "").replace(/[^\d.,]/g, ""); s = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s; return parseFloat(s) || 0; };
+const fmtNum = n => String(Math.round(n * 100) / 100).replace(".", ",");
+const textoMedidas = m => `${fmtNum(m.w)} × ${fmtNum(m.h)} × ${fmtNum(m.d)} cm`;
+const fmtPeso = g => g >= 1000 ? fmtNum(g / 1000) + " kg" : fmtNum(g) + " g";
+
+// Peso do pacote: itens + caixa. Peso cúbico (Correios): L×A×C ÷ 6000, em kg.
+function calcPacote(p, estoque = DB.ler("estoque", [])) {
+    let itens = 0, faltaPeso = false;
+    p.itens.forEach(l => {
+        const e = estoque.find(x => x.id == l.estId);
+        if (!e || !e.pesoG) faltaPeso = true; else itens += e.pesoG * l.qtd;
+    });
+    const real = itens + (p.pesoCaixaG || 0);
+    const cubico = p.caixa ? p.caixa.w * p.caixa.h * p.caixa.d / 6000 * 1000 : 0;
+    return { itens, real, cubico, frete: Math.max(real, cubico), faltaPeso };
+}
+
+function renderPacotes() {
+    const box = $("#listaPacotes"); if (!box) return;
+    const pacotes = DB.ler("pacotes", []), estoque = DB.ler("estoque", []);
+    box.innerHTML = pacotes.length ? pacotes.map(p => {
+        const c = calcPacote(p, estoque);
+        const desc = p.itens.map(l => { const e = estoque.find(x => x.id == l.estId); return `${l.qtd}× ${e ? esc(e.nome) : "item excluído"}`; }).join(" + ");
+        return `<div class="est" data-pac="${p.id}">
+            <div class="est__txt"><b>${esc(p.nome)}</b>
+                <small>${desc}</small>
+                <small class="est__ficha">${p.caixa ? "Caixa " + textoMedidas(p.caixa) : "Caixa: falta informar"} • ${c.faltaPeso ? "falta peso de algum item" : `peso ${fmtPeso(c.real)}`}${c.cubico > c.real ? ` • <b>frete pelo tamanho: ${fmtPeso(c.cubico)}</b>` : ""}</small></div>
+            <button class="est__editar" data-dup aria-label="Duplicar"><i class="fa-regular fa-copy"></i></button>
+            <button class="est__editar" data-editar aria-label="Editar"><i class="fa-solid fa-pen"></i></button>
+        </div>`;
+    }).join("") : `<div class="vazio">Nenhum pacote ainda. Ex.: "Pacote 30 sacolas M" com a caixa e o peso total.</div>`;
+}
+document.addEventListener("click", e => {
+    if (e.target.closest("#novoPacote")) return abrirPacote();
+    const card = e.target.closest("[data-pac]"); if (!card) return;
+    const p = DB.ler("pacotes", []).find(x => x.id == card.dataset.pac);
+    if (e.target.closest("[data-dup]")) abrirPacote({ ...JSON.parse(JSON.stringify(p)), id: null, nome: p.nome + " (cópia)" });
+    else if (e.target.closest("[data-editar]")) abrirPacote(p);
+});
+
+function abrirPacote(p) {
+    const estoque = DB.ler("estoque", []);
+    let linhas = p?.itens?.length ? p.itens.map(l => ({ ...l })) : [{ estId: (estoque.find(x => x.pesoG) || estoque[0] || {}).id, qtd: 30 }];
+    const opcoes = sel => estoque.map(e => `<option value="${e.id}" ${e.id == sel ? "selected" : ""}>${esc(e.nome)}${e.pesoG ? ` (${fmtNum(e.pesoG)} g)` : ""}</option>`).join("");
+    abrirFolha(`
+        <h3>${p?.id ? "Editar pacote" : "Novo pacote de envio"}</h3>
+        <div class="campo"><label for="pNome">Nome do pacote</label><input id="pNome" value="${esc(p?.nome || "")}" placeholder="Ex: Pacote 30 sacolas M"></div>
+        <div class="campo"><label>O que vai dentro</label><div id="pLinhas"></div>
+            <button type="button" class="btn btn--leve btn--peq" id="pMais"><i class="fa-solid fa-plus"></i> Mais um item (kit)</button></div>
+        <div class="campo"><label>Caixa de envio em cm <small style="font-weight:400;color:var(--suave)">(pode preencher depois)</small></label>
+            <div class="tres">
+                <input id="pW" inputmode="decimal" placeholder="Largura" aria-label="Largura" value="${p?.caixa ? fmtNum(p.caixa.w) : ""}">
+                <input id="pH" inputmode="decimal" placeholder="Altura" aria-label="Altura" value="${p?.caixa ? fmtNum(p.caixa.h) : ""}">
+                <input id="pD" inputmode="decimal" placeholder="Comprimento" aria-label="Comprimento" value="${p?.caixa ? fmtNum(p.caixa.d) : ""}">
+            </div></div>
+        <div class="campo"><label for="pPesoCx">Peso da caixa vazia (gramas) <small style="font-weight:400;color:var(--suave)">(opcional)</small></label><input id="pPesoCx" inputmode="decimal" placeholder="Ex: 150" value="${p?.pesoCaixaG ? fmtNum(p.pesoCaixaG) : ""}"></div>
+        <div class="resumo-pac" id="pResumo"></div>
+        <div class="folha__botoes">
+            ${p?.id ? `<button type="button" class="btn btn--perigo" id="pExcluir" aria-label="Excluir"><i class="fa-solid fa-trash"></i></button>` : `<button type="button" class="btn btn--leve" data-fechar>Cancelar</button>`}
+            <button class="btn btn--primario">Salvar</button>
+        </div>`, () => {
+        const nome = $("#pNome").value.trim();
+        if (!nome) return toast("Dê um nome ao pacote");
+        ler();
+        if (!linhas.length || linhas.some(l => !l.estId || l.qtd <= 0)) return toast("Confira os itens e as quantidades");
+        const w = numBR($("#pW").value), h = numBR($("#pH").value), d = numBR($("#pD").value);
+        if ((w || h || d) && !(w > 0 && h > 0 && d > 0)) return toast("Preencha as três medidas da caixa ou deixe vazias");
+        const lista = DB.ler("pacotes", []);
+        const novo = { id: p?.id || Date.now(), nome, itens: linhas, pesoCaixaG: numBR($("#pPesoCx").value) || 0 };
+        if (w > 0) novo.caixa = { w, h, d };
+        const i = lista.findIndex(x => x.id === novo.id);
+        if (i >= 0) lista[i] = novo; else lista.push(novo);
+        DB.salvar("pacotes", lista); fecharFolha(); toast("Pacote salvo ✓"); renderPacotes();
+    });
+    const ler = () => { linhas = [...document.querySelectorAll(".pac-linha")].map(l => ({ estId: +l.querySelector("select").value, qtd: parseInt(l.querySelector("input").value) || 0 })); };
+    const resumo = () => {
+        ler();
+        const w = numBR($("#pW").value), h = numBR($("#pH").value), d = numBR($("#pD").value);
+        const c = calcPacote({ itens: linhas, pesoCaixaG: numBR($("#pPesoCx").value), caixa: w && h && d ? { w, h, d } : null }, estoque);
+        $("#pResumo").innerHTML = `<div>Peso dos itens: <b>${fmtPeso(c.itens)}</b>${c.faltaPeso ? " (falta o peso de algum item)" : ""}</div>
+            <div>Peso total com a caixa: <b>${fmtPeso(c.real)}</b></div>
+            ${c.cubico ? `<div>Peso pelo tamanho da caixa: <b>${fmtPeso(c.cubico)}</b></div><div class="ajuda" style="margin:.3rem 0 0">O frete é cobrado pelo maior dos dois: <b>${fmtPeso(c.frete)}</b>${c.frete > 30000 ? " — passa de 30 kg, precisa dividir em mais caixas" : ""}</div>` : ""}`;
+    };
+    const desenhar = () => {
+        $("#pLinhas").innerHTML = linhas.map((l, i) => `<div class="faixa-linha pac-linha">
+            <select aria-label="Item">${opcoes(l.estId)}</select>
+            <input type="number" inputmode="numeric" min="1" value="${l.qtd}" aria-label="Quantidade">
+            ${linhas.length > 1 ? `<button type="button" data-tirarlinha="${i}" aria-label="Tirar"><i class="fa-solid fa-xmark"></i></button>` : "<span></span>"}
+        </div>`).join("");
+        resumo();
+    };
+    desenhar();
+    $("#pMais").addEventListener("click", () => { ler(); linhas.push({ estId: (estoque.find(x => /caixa/i.test(x.nome)) || estoque[0]).id, qtd: linhas[0]?.qtd || 1 }); desenhar(); });
+    $("#pLinhas").addEventListener("click", ev => { const b = ev.target.closest("[data-tirarlinha]"); if (b) { ler(); linhas.splice(+b.dataset.tirarlinha, 1); desenhar(); } });
+    form.addEventListener("input", resumo);
+    form.addEventListener("change", resumo);
+    const ex = $("#pExcluir");
+    ex && ex.addEventListener("click", () => {
+        if (!confirm(`Excluir o pacote "${p.nome}"?`)) return;
+        DB.salvar("pacotes", DB.ler("pacotes", []).filter(x => x.id !== p.id)); fecharFolha(); renderPacotes();
+    });
+}

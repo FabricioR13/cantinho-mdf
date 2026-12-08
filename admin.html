@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="admin.css?v=20261204c">
+    <link rel="stylesheet" href="admin.css?v=20261208a">
 </head>
 <body>
 
@@ -102,6 +102,13 @@
             </div>
             <p class="ajuda">Use − e + para dar baixa ou repor. Toque no número para ajustar de uma vez.</p>
             <div id="listaEstoque"></div>
+
+            <div class="estoque-topo" style="margin-top:1.6rem">
+                <h2>Pacotes de envio</h2>
+                <button class="btn btn--leve btn--peq" id="novoPacote"><i class="fa-solid fa-plus"></i> Novo pacote</button>
+            </div>
+            <p class="ajuda">Monte os pacotes que você costuma enviar (ex.: 30 sacolas M, kit sacola + caixa iPhone). O painel soma o peso e mostra quanto conta para o frete.</p>
+            <div id="listaPacotes"></div>
         </section>
     </main>
 
@@ -121,8 +128,8 @@
 
 <div class="aviso-toast" id="toast" role="status"></div>
 
-<script src="dados.js?v=20261204c"></script>
-<script src="admin.js?v=20261204c"></script>
-<script src="admin-sacolas.js?v=20261204c"></script>
+<script src="dados.js?v=20261208a"></script>
+<script src="admin.js?v=20261208a"></script>
+<script src="admin-sacolas.js?v=20261208a"></script>
 </body>
 </html>

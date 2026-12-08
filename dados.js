@@ -34,9 +34,9 @@ const FAIXAS = [
 ];
 
 const TAMANHOS = [
-    { id: "P", nome: "Pequena", medida: "16 × 16 × 6 cm", w: 16, h: 16, d: 6, ideal: "Semijoias, acessórios, cartões" },
-    { id: "M", nome: "Média", medida: "21 × 21 × 7 cm", w: 21, h: 21, d: 7, ideal: "Celulares, perfumes, fones" },
-    { id: "G", nome: "Grande", medida: "30 × 25 × 10 cm", w: 30, h: 25, d: 10, ideal: "Caixas maiores, roupas, kits" },
+    { id: "M", nome: "Média", medida: "21 × 21 × 7 cm", w: 21, h: 21, d: 7, pesoG: 34, ideal: "Celulares, perfumes, fones" },
+    { id: "G", nome: "Grande", medida: "28 × 21 × 10 cm", w: 28, h: 21, d: 10, pesoG: 44, ideal: "Caixas maiores, kits" },
+    { id: "V", nome: "Vertical", medida: "19 × 33 × 8 cm", w: 19, h: 33, d: 8, pesoG: 47, ideal: "Garrafas, perfumes, produtos altos" },
 ];
 
 const MODELOS = [
@@ -45,7 +45,7 @@ const MODELOS = [
         nome: "Sacola Branca com Logo",
         resumo: "Fundo branco, logo e detalhes nas cores da sua marca. Clássica e elegante.",
         fotos: ["assets/sacolas/tf-solutions.jpg", "assets/sacolas/landsphone.jpg", "assets/sacolas/ravena-parfum.jpg"],
-        precos: { P: 2.90, M: 3.50, G: 4.60 },
+        precos: { M: 3.50, G: 4.60, V: 4.80 },
         corFixa: "#ffffff",
         acabamento: "Papel 170g com cordão",
     },
@@ -54,7 +54,7 @@ const MODELOS = [
         nome: "Sacola Colorida",
         resumo: "Fundo na cor da sua marca, impressão de ponta a ponta. Qualquer cor!",
         fotos: ["assets/sacolas/iphonize.jpg", "assets/sacolas/rd-iphone.jpg"],
-        precos: { P: 3.40, M: 4.10, G: 5.30 },
+        precos: { M: 4.10, G: 5.30, V: 5.50 },
         corPadrao: "#1f2a44",
         acabamento: "Papel 170g, impressão total",
     },
@@ -63,7 +63,7 @@ const MODELOS = [
         nome: "Sacola Premium Fosca",
         resumo: "Laminação fosca com toque aveludado. Para quem quer impressionar na entrega.",
         fotos: ["assets/sacolas/tk-cell.jpg", "assets/sacolas/iphonize.jpg"],
-        precos: { P: 4.20, M: 4.90, G: 6.40 },
+        precos: { M: 4.90, G: 6.40, V: 6.60 },
         corPadrao: "#1e4d3b",
         acabamento: "Papel 210g, laminação fosca",
     },

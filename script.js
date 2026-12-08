@@ -332,7 +332,7 @@ function desenhar(canvas = $("#canvasSim")) {
 
     // 5) leva a cena para o quadro, no tamanho escolhido
     let esc0 = ESCALA_TAM[t.id];
-    if (!esc0) { esc0 = Math.max(.36, Math.min(.66, .6 * t.h / 21)); const larg = frenteW * esc0 * r / 900; if (larg > .62) esc0 *= .62 / larg; }
+    if (!esc0) { esc0 = Math.max(.36, Math.min(.6, .6 * t.h / 21)); const larg = frenteW * esc0 * r / 900; if (larg > .62) esc0 *= .62 / larg; }
     const sy = esc0 * S / 900, sx = sy * r;
     const chao = S * .93;
     const dx = (S - mkW * sx) / 2 - (mkW * sx) * .02, dy = chao - (mBL[1] + TOPO) * sy;
