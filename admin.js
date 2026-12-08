@@ -62,11 +62,22 @@ function atualizarPacotesV1() {
     DB.salvar("pacotes", lista);
     DB.salvar("pacotesV1", true);
 }
+// Kit informado pelo cliente: 10 sacolas (dobradas) + 10 caixas iPhone (montadas), 1 kg no total
+function atualizarPacotesV2() {
+    if (DB.ler("pacotesV2", false)) return;
+    const est = DB.ler("estoque", []);
+    const sacola = est.find(i => i.nome === "Sacola M"), iphone = est.find(i => i.nome === "Caixa iPhone");
+    if (!sacola || !iphone) return;
+    const lista = DB.ler("pacotes", []);
+    lista.push({ id: Date.now() + 2, nome: "Kit 10 sacolas + 10 caixas iPhone", itens: [{ estId: sacola.id, qtd: 10 }, { estId: iphone.id, qtd: 10 }], caixa: { w: 24, h: 26, d: 36 }, pesoCaixaG: 360 });
+    DB.salvar("pacotes", lista);
+    DB.salvar("pacotesV2", true);
+}
 
 // ─── Login (demonstração) ───
 function entrar() {
     $("#telaLogin").hidden = true; $("#app").hidden = false;
-    semear(); atualizarEstoqueV2(); atualizarPacotesV1(); render();
+    semear(); atualizarEstoqueV2(); atualizarPacotesV1(); atualizarPacotesV2(); render();
 }
 $("#formLogin").addEventListener("submit", e => {
     e.preventDefault();
