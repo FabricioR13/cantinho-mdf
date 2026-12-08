@@ -49,11 +49,24 @@ function atualizarEstoqueV2() {
     DB.salvar("estoque", lista);
     DB.salvar("estoqueV2", true);
 }
+// Pacotes reais informados pelo cliente (caixas de iPhone montadas)
+function atualizarPacotesV1() {
+    if (DB.ler("pacotesV1", false)) return;
+    const iphone = DB.ler("estoque", []).find(i => i.nome === "Caixa iPhone");
+    if (!iphone) return;
+    const lista = DB.ler("pacotes", []);
+    lista.push(
+        { id: Date.now(), nome: "10 caixas iPhone montadas", itens: [{ estId: iphone.id, qtd: 10 }], caixa: { w: 25, h: 25, d: 18 }, pesoCaixaG: 200 },
+        { id: Date.now() + 1, nome: "100 caixas iPhone montadas", itens: [{ estId: iphone.id, qtd: 100 }], caixa: { w: 50, h: 50, d: 33 }, pesoCaixaG: 500 },
+    );
+    DB.salvar("pacotes", lista);
+    DB.salvar("pacotesV1", true);
+}
 
 // ─── Login (demonstração) ───
 function entrar() {
     $("#telaLogin").hidden = true; $("#app").hidden = false;
-    semear(); atualizarEstoqueV2(); render();
+    semear(); atualizarEstoqueV2(); atualizarPacotesV1(); render();
 }
 $("#formLogin").addEventListener("submit", e => {
     e.preventDefault();
