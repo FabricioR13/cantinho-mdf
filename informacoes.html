@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informações do catálogo | TF Solutions</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0b0d1a">
+    <meta property="og:title" content="🛍️ Informações para o seu catálogo — TF Solutions">
+    <meta property="og:description" content="Preencha as informações da sua loja, produtos, preços e frete para começarmos o seu catálogo.">
+    <meta property="og:image" content="https://fabricior13.github.io/cantinho-mdf/assets/tf-solutions-logo.jpg">
+    <meta property="og:url" content="https://fabricior13.github.io/cantinho-mdf/informacoes.html">
+    <link rel="icon" type="image/jpeg" href="assets/tf-solutions-logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --fundo: #0b0d1a; --cartao: #141729; --cartao-2: #1b1f36; --linha: #2a2f4f;
+            --texto: #eef0ff; --suave: #a3a8c9; --roxo: #a855f7; --rosa: #ec4899; --ciano: #22d3ee;
+            --ok: #34d399; --aviso: #fbbf24;
+            --grad: linear-gradient(135deg, var(--roxo), var(--rosa) 55%, var(--ciano));
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Inter", system-ui, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.5; -webkit-font-smoothing: antialiased;
+            background-image: radial-gradient(circle at 15% -10%, rgba(168, 85, 247, .25), transparent 45%), radial-gradient(circle at 100% 30%, rgba(34, 211, 238, .12), transparent 40%); background-attachment: fixed; }
+        main { max-width: 600px; margin: auto; padding: 24px 16px 48px; }
+        .topo { text-align: center; margin-bottom: 1.4rem; }
+        .topo img { width: 90px; border-radius: 18px; margin: 0 auto .9rem; display: block; box-shadow: 0 10px 40px rgba(168, 85, 247, .35); }
+        .topo h1 { font-size: 1.45rem; font-weight: 800; line-height: 1.25; }
+        .topo h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .topo p { color: var(--suave); font-size: .92rem; margin-top: .5rem; }
+        .dica { background: rgba(34, 211, 238, .08); border: 1px solid rgba(34, 211, 238, .25); border-radius: 14px; padding: .8rem 1rem; font-size: .86rem; color: #cdeff6; margin-bottom: 1rem; }
+        .progresso { position: sticky; top: 0; z-index: 5; background: rgba(11, 13, 26, .92); backdrop-filter: blur(8px); padding: .6rem 0; margin-bottom: .6rem; }
+        .barra { height: 6px; border-radius: 99px; background: var(--cartao-2); overflow: hidden; }
+        .barra i { display: block; height: 100%; width: 0; background: var(--grad); transition: width .3s; }
+        .progresso small { display: block; text-align: right; color: var(--suave); font-size: .75rem; margin-top: .25rem; }
+        .bloco { background: var(--cartao); border: 1px solid var(--linha); border-radius: 18px; padding: 1.2rem; margin-bottom: 1rem; }
+        .bloco h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--ciano); margin-bottom: .3rem; font-weight: 700; }
+        .bloco > p.sub { color: var(--suave); font-size: .84rem; margin-bottom: 1rem; }
+        .campo { margin-bottom: .95rem; }
+        .campo:last-child { margin-bottom: 0; }
+        label, .rot { display: block; font-size: .86rem; font-weight: 600; margin-bottom: .35rem; }
+        label small, .rot small { color: var(--suave); font-weight: 400; }
+        input, select, textarea { width: 100%; font: inherit; font-size: 1rem; color: var(--texto); background: var(--cartao-2); border: 1.5px solid var(--linha); border-radius: 12px; padding: .75rem .9rem; outline: none; }
+        textarea { min-height: 84px; resize: vertical; }
+        input::placeholder, textarea::placeholder { color: #6b7096; }
+        input:focus, select:focus, textarea:focus { border-color: var(--roxo); box-shadow: 0 0 0 3px rgba(168, 85, 247, .2); }
+        .duas { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+        .prod { background: var(--cartao-2); border: 1px solid var(--linha); border-radius: 14px; padding: .8rem; margin-bottom: .6rem; }
+        .prod b { display: block; font-size: .92rem; }
+        .prod .ficha { color: var(--suave); font-size: .78rem; margin-bottom: .55rem; display: block; }
+        .prod input { background: var(--cartao); padding: .6rem .75rem; font-size: .95rem; }
+        .prod label { font-size: .76rem; font-weight: 500; color: var(--suave); margin-bottom: .25rem; }
+        .opcoes { display: flex; flex-wrap: wrap; gap: .45rem; }
+        .opcoes label { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .5rem .8rem; border: 1.5px solid var(--linha); border-radius: 99px; background: var(--cartao-2); font-weight: 500; font-size: .86rem; cursor: pointer; }
+        .opcoes input { width: auto; accent-color: var(--roxo); }
+        .opcoes label:has(input:checked) { border-color: var(--roxo); background: rgba(168, 85, 247, .15); }
+        .ja { font-size: .8rem; color: var(--ok); margin-top: .3rem; }
+        .lista-fotos { list-style: none; display: grid; gap: .5rem; }
+        .lista-fotos li { display: flex; gap: .6rem; align-items: flex-start; font-size: .88rem; }
+        .lista-fotos li::before { content: "📷"; }
+        .alerta { font-size: .82rem; color: var(--aviso); margin-top: .4rem; }
+        button.enviar { width: 100%; font: inherit; font-weight: 700; font-size: 1.02rem; color: #fff; border: 0; border-radius: 14px; padding: 1rem; cursor: pointer; background: var(--grad); box-shadow: 0 10px 30px rgba(236, 72, 153, .3); display: flex; align-items: center; justify-content: center; gap: .6rem; }
+        .seguro { text-align: center; color: var(--suave); font-size: .78rem; margin-top: .8rem; }
+        .ok { display: none; text-align: center; padding: 2rem 1rem; }
+        .ok.ver { display: block; }
+        .ok b { font-size: 1.3rem; display: block; margin: .6rem 0; }
+        .ok p { color: var(--suave); font-size: .92rem; margin-bottom: 1rem; }
+        .ok a, .ok button { color: var(--ciano); font-weight: 600; background: none; border: 0; font: inherit; cursor: pointer; text-decoration: underline; }
+        .rodape { text-align: center; color: #6b7096; font-size: .75rem; margin-top: 1.6rem; }
+        .rodape a { color: var(--suave); }
+        @media (max-width: 420px) { .duas { grid-template-columns: 1fr; } .prod .duas { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+<main>
+    <header class="topo">
+        <img src="assets/tf-solutions-logo.jpg" alt="TF Solutions">
+        <h1>Informações para o <span>seu catálogo</span></h1>
+        <p>O Cantinho • Preencha o que você já sabe. O que ainda não tiver, pode deixar em branco e mandar depois.</p>
+    </header>
+
+    <div class="dica">💾 O que você digitar fica salvo neste celular. Pode fechar e voltar depois para continuar de onde parou.</div>
+
+    <div class="progresso"><div class="barra"><i id="barra"></i></div><small id="txtProg">0% preenchido</small></div>
+
+    <form id="form" novalidate>
+        <!-- LOJA -->
+        <section class="bloco">
+            <h2>1. Sua loja</h2>
+            <p class="sub">Já preenchemos com o que você nos passou. Confira e corrija se precisar.</p>
+            <div class="campo"><label for="whats">WhatsApp que vai receber os pedidos</label><input id="whats" type="tel" inputmode="numeric" value="(44) 99146-1943"></div>
+            <div class="campo"><label for="email">E-mail para entrar no painel <small>(Gmail)</small></label><input id="email" type="email" value="ocantinhodomdf@gmail.com"></div>
+            <div class="duas">
+                <div class="campo"><label for="insta">Instagram</label><input id="insta" value="@ocantinho.personalizados"></div>
+                <div class="campo"><label for="shopee">Loja na Shopee</label><input id="shopee" value="shopee.com.br/cantinhodomdf"></div>
+            </div>
+            <div class="campo"><label for="cepOrigem">CEP de onde você envia as encomendas</label><input id="cepOrigem" inputmode="numeric" value="87207-342" maxlength="9"></div>
+            <div class="campo"><span class="rot">Você faz retirada no local?</span>
+                <div class="opcoes"><label><input type="radio" name="retirada" value="Sim"> Sim</label><label><input type="radio" name="retirada" value="Não"> Não</label></div></div>
+            <div class="campo" id="campoBairro" hidden><label for="bairroRet">Onde é a retirada? <small>(bairro, cidade)</small></label><input id="bairroRet" placeholder="Ex: Jardim Mafra I, Cianorte"></div>
+        </section>
+
+        <!-- PRODUTOS -->
+        <section class="bloco">
+            <h2>2. Produtos e preços</h2>
+            <p class="sub">Medidas e pesos já estão com a gente. Falta o preço por unidade e o pedido mínimo de cada um.</p>
+            <div id="produtos"></div>
+            <div class="campo"><label for="kitSacola">No kit "sacola + caixa iPhone", qual sacola vai junto?</label>
+                <select id="kitSacola"><option value="">Escolha</option><option>Sacola M</option><option>Sacola G</option><option>Sacola Vertical</option><option>Depende do pedido</option></select></div>
+            <div class="campo"><label for="kits">Quais kits você vende e o preço de cada um</label><textarea id="kits" placeholder="Ex: Kit 10 sacolas M + 10 caixas iPhone — R$ ___"></textarea></div>
+            <div class="campo"><label for="atacado">Descontos de atacado</label><textarea id="atacado" placeholder="Ex: a partir de 50 unidades, 10% de desconto; a partir de 100, 15%"></textarea></div>
+            <div class="campo"><label for="papel">Tipo de papel e acabamento de cada produto</label><textarea id="papel" placeholder="Ex: Sacolas em papel couché 170g com laminação fosca; caixa iPhone em papel..."></textarea></div>
+            <div class="campo"><span class="rot">Alças que você oferece nas sacolas</span>
+                <div class="opcoes" id="alcas">
+                    <label><input type="checkbox" value="Cordão preto"> Cordão preto</label>
+                    <label><input type="checkbox" value="Cordão branco"> Cordão branco</label>
+                    <label><input type="checkbox" value="Cordão colorido"> Cordão colorido</label>
+                    <label><input type="checkbox" value="Fita de cetim"> Fita de cetim</label>
+                </div></div>
+            <div class="campo"><label for="alcaExtra">Alguma alça custa a mais? <small>(quanto por unidade)</small></label><input id="alcaExtra" placeholder="Ex: fita de cetim + R$ 0,30"></div>
+            <div class="campo"><label for="cores">Tem alguma cor que você não faz?</label><input id="cores" placeholder="Ex: faço todas / não faço metalizado"></div>
+            <div class="campo"><label for="prazo">Prazo de produção depois que o cliente aprova a arte</label><input id="prazo" placeholder="Ex: 7 a 10 dias úteis"></div>
+        </section>
+
+        <!-- PAGAMENTO -->
+        <section class="bloco">
+            <h2>3. Pagamento</h2>
+            <p class="sub">Vai na mensagem pronta que o seu painel manda para o cliente pagar.</p>
+            <div class="duas">
+                <div class="campo"><label for="pix">Chave Pix</label><input id="pix" placeholder="CNPJ, celular, e-mail..."></div>
+                <div class="campo"><label for="pixNome">Nome que aparece no Pix</label><input id="pixNome"></div>
+            </div>
+            <div class="campo"><span class="rot">Tem link de pagamento no cartão?</span>
+                <div class="opcoes" id="cartao">
+                    <label><input type="radio" name="cartao" value="Não"> Não</label>
+                    <label><input type="radio" name="cartao" value="Nubank"> Nubank</label>
+                    <label><input type="radio" name="cartao" value="InfinitePay"> InfinitePay</label>
+                    <label><input type="radio" name="cartao" value="Outro"> Outro</label>
+                </div></div>
+            <div class="campo"><label for="descPix">Desconto para quem paga no Pix? <small>(%)</small></label><input id="descPix" inputmode="decimal" placeholder="Ex: 5% ou não dou desconto"></div>
+        </section>
+
+        <!-- FRETE -->
+        <section class="bloco">
+            <h2>4. Frete automático (SuperFrete)</h2>
+            <p class="sub">É o que deixa o frete certo para cada cliente.</p>
+            <div class="campo"><span class="rot">Sua conta no SuperFrete está ativa e com os dados completos?</span>
+                <div class="opcoes"><label><input type="radio" name="conta" value="Sim"> Sim</label><label><input type="radio" name="conta" value="Não"> Não</label><label><input type="radio" name="conta" value="Não sei"> Não sei</label></div>
+                <p class="alerta">🔒 O token de integração <b>não</b> vai por aqui. A gente te mostra como gerar, e você configura com a gente com segurança.</p></div>
+            <div class="campo"><span class="rot">Quais formas de envio você quer oferecer?</span>
+                <div class="opcoes" id="envios">
+                    <label><input type="checkbox" value="PAC"> PAC</label>
+                    <label><input type="checkbox" value="SEDEX"> SEDEX</label>
+                    <label><input type="checkbox" value="Mini Envios"> Mini Envios</label>
+                    <label><input type="checkbox" value="Loggi"> Loggi</label>
+                    <label><input type="checkbox" value="Jadlog"> Jadlog</label>
+                    <label><input type="checkbox" value="J&T"> J&T</label>
+                </div></div>
+            <div class="campo"><label for="pacSacolas">Pacotes só de sacolas <small>(caixa que você usa e o peso)</small></label>
+                <textarea id="pacSacolas" style="min-height:130px" placeholder="30 sacolas M → caixa __ × __ × __ cm, peso __&#10;50 sacolas M → caixa __ × __ × __ cm, peso __&#10;30 sacolas G → ...&#10;30 sacolas Vertical → ..."></textarea>
+                <p class="ja">✓ Já temos: 10 e 100 caixas iPhone montadas e o kit 10 sacolas + 10 caixas.</p></div>
+            <div class="campo"><span class="rot">As caixinhas de iPhone podem ir desmontadas?</span>
+                <div class="opcoes"><label><input type="radio" name="desmontada" value="Sim"> Sim</label><label><input type="radio" name="desmontada" value="Não"> Não</label></div>
+                <p class="alerta">Montadas, elas ocupam muito espaço, e as transportadoras cobram pelo tamanho da caixa: 100 caixinhas montadas pesam 3,5 kg, mas o frete é cobrado como 13,75 kg.</p></div>
+            <div class="campo" id="campoDesmontada" hidden><label for="pacDesmontada">Caixa e peso com as caixinhas desmontadas</label><textarea id="pacDesmontada" placeholder="Ex: 100 caixas desmontadas → caixa __ × __ × __ cm, peso __"></textarea></div>
+            <div class="duas">
+                <div class="campo"><label for="freteFixo">Somar valor fixo ao frete? <small>(embalagem, ida à agência)</small></label><input id="freteFixo" placeholder="Ex: R$ 3,00 ou não"></div>
+                <div class="campo"><label for="freteGratis">Frete grátis acima de <small>(valor do pedido)</small></label><input id="freteGratis" placeholder="Ex: R$ 500 ou não"></div>
+            </div>
+            <div class="campo"><span class="rot">Incluir seguro (valor declarado) nos envios?</span>
+                <div class="opcoes"><label><input type="radio" name="seguro" value="Sim"> Sim</label><label><input type="radio" name="seguro" value="Não"> Não</label><label><input type="radio" name="seguro" value="Me explica melhor"> Me explica melhor</label></div></div>
+        </section>
+
+        <!-- FOTOS -->
+        <section class="bloco">
+            <h2>5. Fotos e logo</h2>
+            <p class="sub">As fotos não vão pelo formulário: mande direto no WhatsApp, na nossa conversa.</p>
+            <ul class="lista-fotos">
+                <li>Seu logo em boa qualidade, de preferência em PNG</li>
+                <li>Fotos originais das sacolas e caixinhas que você já fez (as do Instagram perdem qualidade)</li>
+                <li>Uma foto de cada produto liso, sem logo, de frente e com boa luz: sacola branca, caixa iPhone e caixa joia (é a base da simulação)</li>
+            </ul>
+            <div class="campo" style="margin-top:1rem"><span class="rot">As fotos e o logo:</span>
+                <div class="opcoes"><label><input type="radio" name="fotos" value="Já mandei no WhatsApp"> Já mandei no WhatsApp</label><label><input type="radio" name="fotos" value="Vou mandar em seguida"> Vou mandar em seguida</label><label><input type="radio" name="fotos" value="Ainda vou tirar"> Ainda vou tirar</label></div></div>
+        </section>
+
+        <section class="bloco">
+            <h2>6. Mais para frente</h2>
+            <div class="campo"><label for="futuro">Sacola P, caixa de semijoia e kit P + semijoia <small>(se já tiver preço ou medidas)</small></label><textarea id="futuro" placeholder="Pode deixar em branco e mandar quando tiver"></textarea></div>
+            <div class="campo"><label for="obs">Alguma observação?</label><textarea id="obs"></textarea></div>
+        </section>
+
+        <button type="submit" class="enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.4.2.5.3.1.1.1.7-.1 1.2z"/></svg> Enviar pelo WhatsApp</button>
+        <p class="seguro">Pode enviar mesmo sem ter preenchido tudo. Depois é só abrir este link de novo e mandar o que faltou.</p>
+    </form>
+
+    <div class="ok" id="ok">
+        <div style="font-size:2.6rem">✅</div>
+        <b>Quase lá!</b>
+        <p>O WhatsApp abriu com as suas respostas. É só tocar em <strong>enviar</strong> na conversa.</p>
+        <p><a href="#" id="reabrir">Não abriu? Toque aqui</a></p>
+        <p><button type="button" id="voltar">Voltar e completar o formulário</button></p>
+    </div>
+
+    <p class="rodape">TF Solutions • <a href="https://www.tfsolutions.com.br" target="_blank" rel="noopener">www.tfsolutions.com.br</a></p>
+</main>
+
+<script>
+    const WHATS_DESTINO = "5551999259493";
+    const CHAVE = "tf_cantinho_informacoes";
+    const $ = s => document.querySelector(s);
+    const $$ = s => [...document.querySelectorAll(s)];
+
+    const PRODUTOS = [
+        { id: "sm", nome: "Sacola M", ficha: "21 × 21 × 7 cm • 34 g" },
+        { id: "sg", nome: "Sacola G", ficha: "28 × 21 × 10 cm • 44 g" },
+        { id: "sv", nome: "Sacola Vertical", ficha: "19 × 33 × 8 cm • 47 g" },
+        { id: "ci", nome: "Caixa iPhone", ficha: "18 × 9 × 2,5 cm • 30 g" },
+        { id: "cj", nome: "Caixa joia", ficha: "9 × 8 × 4 cm • 15 g" },
+    ];
+    $("#produtos").innerHTML = PRODUTOS.map(p => `
+        <div class="prod"><b>${p.nome}</b><span class="ficha">${p.ficha}</span>
+            <div class="duas">
+                <div><label for="preco_${p.id}">Preço por unidade</label><input id="preco_${p.id}" inputmode="decimal" placeholder="R$ 0,00"></div>
+                <div><label for="min_${p.id}">Pedido mínimo</label><input id="min_${p.id}" inputmode="numeric" placeholder="Ex: 10"></div>
+            </div></div>`).join("");
+
+    // Mostrar campos que dependem de outra resposta
+    const mostrarCondicionais = () => {
+        $("#campoBairro").hidden = valorRadio("retirada") !== "Sim";
+        $("#campoDesmontada").hidden = valorRadio("desmontada") !== "Sim";
+    };
+    const valorRadio = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
+    const marcados = id => $$(`#${id} input:checked`).map(i => i.value);
+
+    // Guardar no celular para continuar depois
+    const campos = () => $$("#form input, #form select, #form textarea");
+    function salvar() {
+        const d = {};
+        campos().forEach(el => {
+            if (el.type === "radio") { if (el.checked) d["r_" + el.name] = el.value; }
+            else if (el.type === "checkbox") { d["c_" + el.closest(".opcoes").id + "_" + el.value] = el.checked; }
+            else if (el.id) d[el.id] = el.value;
+        });
+        try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch (_) {}
+    }
+    function carregar() {
+        let d = null;
+        try { d = JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch (_) {}
+        if (!d) return;
+        campos().forEach(el => {
+            if (el.type === "radio") el.checked = d["r_" + el.name] === el.value;
+            else if (el.type === "checkbox") el.checked = !!d["c_" + el.closest(".opcoes").id + "_" + el.value];
+            else if (el.id && d[el.id] !== undefined) el.value = d[el.id];
+        });
+    }
+
+    // Progresso: perguntas que ainda dependem dele
+    const PERGUNTAS = [
+        () => valorRadio("retirada"), () => PRODUTOS.every(p => $("#preco_" + p.id).value.trim()), () => PRODUTOS.every(p => $("#min_" + p.id).value.trim()),
+        () => $("#kitSacola").value, () => $("#kits").value.trim(), () => $("#atacado").value.trim(), () => $("#papel").value.trim(),
+        () => marcados("alcas").length, () => $("#prazo").value.trim(), () => $("#pix").value.trim(), () => valorRadio("cartao"),
+        () => $("#descPix").value.trim(), () => valorRadio("conta"), () => marcados("envios").length, () => $("#pacSacolas").value.trim(),
+        () => valorRadio("desmontada"), () => valorRadio("seguro"), () => valorRadio("fotos"),
+    ];
+    function atualizarProgresso() {
+        const feitas = PERGUNTAS.filter(f => f()).length, pct = Math.round(feitas / PERGUNTAS.length * 100);
+        $("#barra").style.width = pct + "%"; $("#txtProg").textContent = `${pct}% preenchido`;
+    }
+
+    // Máscaras simples
+    $("#whats").addEventListener("input", e => {
+        let d = e.target.value.replace(/\D/g, ""); if (d.length > 11 && d.startsWith("55")) d = d.slice(2); d = d.slice(0, 11);
+        e.target.value = d.length > 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+    });
+    $("#cepOrigem").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 8).replace(/(\d{5})(\d)/, "$1-$2"); });
+
+    $("#form").addEventListener("input", () => { mostrarCondicionais(); atualizarProgresso(); salvar(); });
+    $("#form").addEventListener("change", () => { mostrarCondicionais(); atualizarProgresso(); salvar(); });
+    carregar(); mostrarCondicionais(); atualizarProgresso();
+
+    // Monta a mensagem só com o que foi preenchido
+    let link = "";
+    $("#form").addEventListener("submit", e => {
+        e.preventDefault();
+        const v = id => $("#" + id).value.trim();
+        const L = ["*🛍️ Informações para o catálogo — O Cantinho*"];
+        const secao = (titulo, linhas) => { const ok = linhas.filter(Boolean); if (ok.length) L.push("", `*${titulo}*`, ...ok); };
+        const item = (rot, val) => val ? `${rot}: ${val}` : "";
+
+        secao("Loja", [item("WhatsApp dos pedidos", v("whats")), item("E-mail do painel", v("email")), item("Instagram", v("insta")), item("Shopee", v("shopee")),
+            item("CEP de envio", v("cepOrigem")), item("Retirada no local", valorRadio("retirada") + (valorRadio("retirada") === "Sim" && v("bairroRet") ? ` (${v("bairroRet")})` : ""))]);
+        secao("Produtos", PRODUTOS.map(p => {
+            const pr = v("preco_" + p.id), mi = v("min_" + p.id);
+            return pr || mi ? `${p.nome}: ${pr ? "R$ " + pr.replace(/^r\$\s*/i, "") + "/un." : "preço —"}${mi ? ` • mínimo ${mi}` : ""}` : "";
+        }));
+        secao("Kits e condições", [item("Sacola do kit iPhone", v("kitSacola")), item("Kits", v("kits")), item("Atacado", v("atacado")), item("Papel e acabamento", v("papel")),
+            item("Alças", marcados("alcas").join(", ")), item("Alça com custo extra", v("alcaExtra")), item("Cores que não faz", v("cores")), item("Prazo de produção", v("prazo"))]);
+        secao("Pagamento", [item("Chave Pix", v("pix")), item("Nome no Pix", v("pixNome")), item("Link de cartão", valorRadio("cartao")), item("Desconto no Pix", v("descPix"))]);
+        secao("Frete", [item("Conta SuperFrete ativa", valorRadio("conta")), item("Formas de envio", marcados("envios").join(", ")), item("Pacotes de sacolas", v("pacSacolas")),
+            item("Caixinhas desmontadas", valorRadio("desmontada")), valorRadio("desmontada") === "Sim" ? item("Caixa desmontada", v("pacDesmontada")) : "",
+            item("Valor fixo no frete", v("freteFixo")), item("Frete grátis acima de", v("freteGratis")), item("Seguro", valorRadio("seguro"))]);
+        secao("Fotos e logo", [valorRadio("fotos")]);
+        secao("Mais para frente", [v("futuro")]);
+        secao("Observações", [v("obs")]);
+
+        const faltam = PERGUNTAS.length - PERGUNTAS.filter(f => f()).length;
+        L.push("", faltam ? `_Ainda faltam ${faltam} itens, mando depois._` : "_✅ Formulário completo!_");
+
+        link = `https://wa.me/${WHATS_DESTINO}?text=${encodeURIComponent(L.join("\n"))}`;
+        window.open(link, "_blank");
+        $("#form").style.display = "none"; $(".progresso").style.display = "none"; $("#ok").classList.add("ver"); scrollTo(0, 0);
+    });
+    $("#reabrir").addEventListener("click", e => { e.preventDefault(); if (link) location.href = link; });
+    $("#voltar").addEventListener("click", () => { $("#ok").classList.remove("ver"); $("#form").style.display = ""; $(".progresso").style.display = ""; });
+</script>
+</body>
+</html>
