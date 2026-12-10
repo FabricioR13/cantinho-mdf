@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>O Cantinho | Sacolas Personalizadas</title>
-    <meta name="description" content="Sacolas personalizadas com a marca da sua loja. Envie seu logo, veja a simulação na hora e faça o pedido a partir de 10 unidades. Enviamos para todo o Brasil.">
+    <title>O Cantinho | Sacolas e Caixas Personalizadas</title>
+    <meta name="description" content="Sacolas e caixas para iPhone personalizadas com a marca da sua loja. Envie seu logo, veja a simulação na hora e faça o pedido a partir de 5 unidades. Enviamos para todo o Brasil.">
     <meta name="theme-color" content="#f6f2ec">
 
     <!-- Prévia do link no WhatsApp / redes sociais -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="O Cantinho | Sacolas Personalizadas">
+    <meta property="og:title" content="O Cantinho | Sacolas e Caixas Personalizadas">
     <meta property="og:description" content="Envie o logo da sua loja, veja a simulação da sacola na hora e peça a partir de 10 unidades.">
     <meta property="og:image" content="https://fabricior13.github.io/cantinho-mdf/assets/og-cantinho.jpg">
     <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261208c">
+    <link rel="stylesheet" href="style.css?v=20261210a">
 </head>
 <body>
 
@@ -49,8 +49,8 @@
     <section class="hero">
         <div class="hero__texto">
             <span class="selo"><i class="fa-solid fa-truck-fast"></i> Enviamos para todo o Brasil</span>
-            <h1>Sacolas personalizadas com a <em>sua marca</em></h1>
-            <p>Para lojas de celular, perfumarias, semijoias e acessórios. Envie o seu logo, veja como a sacola fica na hora e receba o orçamento pronto.</p>
+            <h1>Sacolas e caixas personalizadas com a <em>sua marca</em></h1>
+            <p>Para lojas de celular, perfumarias, semijoias e acessórios. Envie o seu logo, veja como fica na hora e receba o orçamento pronto.</p>
             <div class="hero__acoes">
                 <button class="btn btn--primario btn--grande" data-personalizar>
                     <i class="fa-solid fa-wand-magic-sparkles"></i> Enviar minha personalização
@@ -58,9 +58,9 @@
                 <a href="#modelos" class="btn btn--contorno btn--grande">Ver modelos</a>
             </div>
             <ul class="hero__pontos">
-                <li><i class="fa-solid fa-check"></i> Pedido mínimo de <span class="minimo">10</span> unidades</li>
+                <li><i class="fa-solid fa-check"></i> Pedido mínimo de <span class="minimo">5</span> unidades</li>
                 <li id="liAtacado"><i class="fa-solid fa-check"></i> Preço de atacado a partir de <span id="atacadoMin">50</span></li>
-                <li><i class="fa-solid fa-check"></i> Qualquer cor</li>
+                <li><i class="fa-solid fa-check"></i> Qualquer cor • produção em 4 a 10 dias úteis</li>
             </ul>
         </div>
         <div class="hero__fotos">
@@ -74,8 +74,8 @@
     <section class="secao" id="modelos">
         <div class="secao__cab">
             <span class="sobre">Catálogo</span>
-            <h2>Modelos de sacolas</h2>
-            <p>Escolha o modelo e o tamanho. Na simulação você envia o seu logo e já vê o valor.</p>
+            <h2>Sacolas, caixas e kits</h2>
+            <p>Escolha o produto e o tamanho. Na simulação você envia o seu logo e já vê o valor.</p>
         </div>
         <div class="tamanhos" id="listaTamanhos"></div>
         <div class="grade-modelos" id="listaModelos"></div>
@@ -86,7 +86,7 @@
         <div class="atacado">
             <div class="atacado__texto">
                 <span class="sobre">Preço de atacado</span>
-                <h2>Quanto mais sacolas, menor o valor de cada uma</h2>
+                <h2>Quanto mais unidades, menor o valor de cada uma</h2>
                 <p>O desconto entra sozinho na simulação e no carrinho.</p>
                 <div class="faixas" id="listaFaixas"></div>
             </div>
@@ -98,7 +98,7 @@
     <section class="secao" id="trabalhos">
         <div class="secao__cab">
             <span class="sobre">Portfólio</span>
-            <h2>Sacolas que já fizemos</h2>
+            <h2>Trabalhos que já fizemos</h2>
             <p>Algumas lojas que já entregam os produtos com a própria marca.</p>
         </div>
         <div class="galeria" id="galeria"></div>
@@ -111,7 +111,7 @@
             <h2>Como funciona</h2>
         </div>
         <ol class="passos">
-            <li><span>1</span><h3>Escolha a sacola</h3><p>Modelo, tamanho, cor e alça.</p></li>
+            <li><span>1</span><h3>Escolha o produto</h3><p>Sacola, caixa ou kit, tamanho e cor.</p></li>
             <li><span>2</span><h3>Envie o seu logo</h3><p>A simulação mostra como vai ficar e o valor na hora.</p></li>
             <li><span>3</span><h3>Feche no WhatsApp</h3><p>O pedido chega pronto, com endereço e pagamento.</p></li>
             <li><span>4</span><h3>Aprovação e produção</h3><p>Enviamos a arte final para aprovar e produzimos em <b id="prazoProducao"></b>.</p></li>
@@ -121,12 +121,12 @@
     <!-- EM BREVE -->
     <section class="secao">
         <div class="em-breve">
-            <img src="assets/sacolas/tk-cell.jpg" alt="Caixinhas de papel personalizadas para celular">
+            <img src="assets/sacolas/tk-cell.jpg" alt="Caixas personalizadas">
             <div>
                 <span class="sobre">Em breve no catálogo</span>
-                <h2>Caixinhas de celular personalizadas</h2>
-                <p>A embalagem de papel para revender iPhone e outros celulares com a marca da sua loja. Já quer encomendar? Fale com a gente.</p>
-                <a class="btn btn--contorno" id="linkCaixas" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Quero saber das caixinhas</a>
+                <h2>Caixa para semijoias e sacola P</h2>
+                <p>Caixa para semijoias 8 × 9 × 4 cm e sacola P 20 × 12,5 × 7,5 cm, também com a marca da sua loja. Já quer encomendar? Fale com a gente.</p>
+                <a class="btn btn--contorno" id="linkCaixas" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Quero saber mais</a>
             </div>
         </div>
     </section>
@@ -174,10 +174,10 @@
                     <div class="chips chips--tam" id="simTamanhos"></div>
                 </div>
                 <div class="campo" id="campoCor">
-                    <label>3. Cor da sacola</label>
+                    <label>3. Cor</label>
                     <div class="cores" id="simCores"></div>
                 </div>
-                <div class="campo">
+                <div class="campo" id="campoAlca">
                     <label>Alça</label>
                     <div class="chips" id="simAlcas"></div>
                 </div>
@@ -202,13 +202,13 @@
                     <label>5. Quantidade <small>(mínimo <span class="minimo"></span>)</small></label>
                     <div class="qtd">
                         <button type="button" data-qtd="-10" aria-label="Menos 10">−10</button>
-                        <input type="number" id="qtdSim" inputmode="numeric" min="10" step="1" value="50">
+                        <input type="number" id="qtdSim" inputmode="numeric" min="1" step="1" value="50">
                         <button type="button" data-qtd="10" aria-label="Mais 10">+10</button>
                     </div>
                     <div class="faixas faixas--mini" id="simFaixas"></div>
                 </div>
                 <div class="sim__total">
-                    <div><small>Valor por sacola</small><strong id="simUnit">R$ 0,00</strong></div>
+                    <div><small>Valor por unidade</small><strong id="simUnit">R$ 0,00</strong></div>
                     <div><small>Total</small><strong id="simTotal">R$ 0,00</strong></div>
                 </div>
                 <p class="dica" id="simDica"></p>
@@ -243,8 +243,8 @@
 
 <div class="aviso-toast" id="toast" role="status"></div>
 
-<script src="dados.js?v=20261208c"></script>
+<script src="dados.js?v=20261210a"></script>
 <script src="assets/mockup/imagens.js"></script>
-<script src="script.js?v=20261208c"></script>
+<script src="script.js?v=20261210a"></script>
 </body>
 </html>

@@ -10,15 +10,16 @@ function toast(msg) {
 
 // ═══════════════════════ VITRINE ═══════════════════════
 function montarVitrine() {
-    $("#listaTamanhos").innerHTML = TAMANHOS.map((t, i) => `
+    $("#listaTamanhos").innerHTML = TAMANHOS.filter(t => t.tipo !== "kit" && MODELOS.some(m => m.ativo !== false && m.precos[t.id] > 0)).map(t => `
         <div class="tamanho">
-            <div class="tamanho__icone"><i class="fa-solid fa-bag-shopping" style="font-size:${Math.min(1.6, 1 + i * .25)}rem"></i></div>
+            <div class="tamanho__icone"><i class="fa-solid ${t.tipo === "caixa" ? "fa-box" : "fa-bag-shopping"}"></i></div>
             <div><strong>${esc(t.nome)} — ${esc(t.medida)}</strong>${t.ideal ? `<span>Ideal para: ${esc(t.ideal)}</span>` : ""}</div>
         </div>`).join("");
 
-    const maior = FAIXAS[FAIXAS.length - 1];
     $("#listaModelos").innerHTML = modelosAtivos().map(m => {
+        const fx = faixasDe(m), maior = fx[fx.length - 1];
         const menor = Math.min(...tamanhosDoModelo(m).map(t => m.precos[t.id])) * (1 - maior.desconto);
+        const un = m.unidade || "un.";
         const fotos = (m.fotos && m.fotos.length) ? m.fotos : ["assets/sacolas/landsphone.jpg"];
         return `
         <article class="modelo" id="modelo-${m.id}">
@@ -30,16 +31,16 @@ function montarVitrine() {
                 <h3>${esc(m.nome)}</h3>
                 <p>${esc(m.resumo)}</p>
                 <ul class="modelo__precos">
-                    ${tamanhosDoModelo(m).map(t => `<li><span>${esc(t.nome)} ${esc(t.medida)}</span><b>${brl(m.precos[t.id])}/un.</b></li>`).join("")}
+                    ${tamanhosDoModelo(m).map(t => `<li><span>${esc(t.tipo === "kit" ? t.medida : t.nome + " " + t.medida)}</span><b>${brl(m.precos[t.id])}/${esc(un)}</b></li>`).join("")}
                 </ul>
-                <p class="a-partir">No atacado, a partir de <b>${brl(menor)}</b> cada.</p>
-                <button class="btn btn--primario btn--bloco" data-personalizar="${m.id}"><i class="fa-solid fa-wand-magic-sparkles"></i> Personalizar esta sacola</button>
+                <p class="a-partir">${maior.desconto ? `No atacado, a partir de <b>${brl(menor)}</b> cada • ` : ""}mínimo ${minimoDe(m)} ${unidadeDe(m, minimoDe(m))}</p>
+                <button class="btn btn--primario btn--bloco" data-personalizar="${m.id}"><i class="fa-solid fa-wand-magic-sparkles"></i> Personalizar</button>
             </div>
         </article>`;
     }).join("");
 
-    $("#listaFaixas").innerHTML = FAIXAS.map(f => `
-        <div class="faixa-card"><b>${f.desconto ? "-" + Math.round(f.desconto * 100) + "%" : "Preço cheio"}</b><span>${f.rotulo}</span></div>`).join("");
+    $("#listaFaixas").innerHTML = modelosAtivos().filter(m => faixasDe(m).length > 1).flatMap(m =>
+        faixasDe(m).slice(1).map(f => `<div class="faixa-card"><b>-${Math.round(f.desconto * 100)}%</b><span>${esc(m.nome.replace(/ Personalizada$/, ""))}<br>${f.min} un. ou mais</span></div>`)).join("");
 
     $("#galeria").innerHTML = GALERIA.map((g, i) => `
         <button data-foto="${i}" aria-label="Ampliar ${g.titulo}">
@@ -47,11 +48,11 @@ function montarVitrine() {
         </button>`).join("");
 
     $("#prazoProducao").textContent = LOJA.prazoProducao;
-    $$(".minimo").forEach(e => e.textContent = LOJA.pedidoMinimo);
-    const faixaAtacado = FAIXAS.find(f => f.desconto > 0);
-    if (faixaAtacado) $("#atacadoMin").textContent = faixaAtacado.min; else $("#liAtacado").hidden = true;
-    $("#linkWhats").href = linkWhats(LOJA.whatsapp, "Olá! Vim pelo catálogo e quero saber sobre sacolas personalizadas.");
-    $("#linkCaixas").href = linkWhats(LOJA.whatsapp, "Olá! Quero saber sobre as caixinhas de celular personalizadas.");
+    $$(".minimo").forEach(e => e.textContent = Math.min(...modelosAtivos().filter(m => !m.unidade).map(minimoDe).concat(LOJA.pedidoMinimo)));
+    const atacados = modelosAtivos().flatMap(m => faixasDe(m).slice(1)).map(f => f.min);
+    if (atacados.length) $("#atacadoMin").textContent = Math.min(...atacados); else $("#liAtacado").hidden = true;
+    $("#linkWhats").href = linkWhats(LOJA.whatsapp, "Olá! Vim pelo catálogo e quero saber sobre sacolas e caixas personalizadas.");
+    const lc = $("#linkCaixas"); if (lc) lc.href = linkWhats(LOJA.whatsapp, "Olá! Quero saber sobre a caixa para semijoias e a sacola P.");
     $("#linkInsta").href = "https://instagram.com/" + LOJA.instagram;
     $("#linkShopee").href = LOJA.shopee;
     $("#linkTF").href = linkWhats(TF_SOLUTIONS_WHATSAPP, "Olá! Vi o site do O Cantinho e quero um site para o meu negócio.");
@@ -69,7 +70,7 @@ document.addEventListener("click", e => {
 
 // ═══════════════════════ SIMULADOR ═══════════════════════
 const sim = {
-    modelo: "colorida", tamanho: "M", cor: "#1f2a44", alca: "preto", qtd: 50,
+    modelo: "sacola", tamanho: "M", cor: "#1f2a44", alca: "preto", qtd: 50,
     logo: null, logoSemFundo: null, logoOriginal: null, tirarFundo: true, tam: 55, pos: 42, texto: "", arteNome: "",
 };
 const simulacoes = {}; // imagens das simulações desta visita (para baixar)
@@ -79,10 +80,16 @@ function garantirEscolhas() {
     if (!ativos.some(m => m.id === sim.modelo) && ativos[0]) { sim.modelo = ativos[0].id; sim.cor = ativos[0].corFixa || ativos[0].corPadrao || sim.cor; }
     const m = MODELOS.find(x => x.id === sim.modelo);
     const tams = tamanhosDoModelo(m);
-    if (!tams.some(t => t.id === sim.tamanho) && tams[0]) sim.tamanho = (tams[1] || tams[0]).id;
+    if (!tams.some(t => t.id === sim.tamanho) && tams[0]) sim.tamanho = tams[0].id;
+    if (!ALCAS.some(a => a.id === sim.alca && a.ativo !== false)) sim.alca = ALCAS.find(a => a.ativo !== false).id;
+    const min = minimoDe(m);
+    if (sim._modeloQtd !== sim.modelo) { sim.qtd = m.unidade ? min : Math.max(min, 50); sim._modeloQtd = sim.modelo; }
+    if (sim.qtd < min) sim.qtd = min;
 }
+const tipoAtual = () => (TAMANHOS.find(x => x.id === sim.tamanho) || {}).tipo || "sacola";
+const passoQtd = () => (modeloDe(sim.modelo) || {}).unidade ? 1 : 10;
 function abrirSimulador(modeloId) {
-    if (!modelosAtivos().length) return toast("Nenhuma sacola disponível no momento. Fale com a gente no WhatsApp.");
+    if (!modelosAtivos().length) return toast("Nenhum produto disponível no momento. Fale com a gente no WhatsApp.");
     if (modeloId && modelosAtivos().some(m => m.id === modeloId)) {
         sim.modelo = modeloId;
         const m = MODELOS.find(x => x.id === modeloId);
@@ -103,7 +110,10 @@ function montarOpcoes() {
     const m = MODELOS.find(x => x.id === sim.modelo);
     $("#simModelos").innerHTML = modelosAtivos().map(x => `<button class="chip ${x.id === sim.modelo ? "ativo" : ""}" data-modelo="${x.id}">${esc(x.nome)}</button>`).join("");
     $("#simTamanhos").innerHTML = tamanhosDoModelo(m).map(t => `<button class="chip ${t.id === sim.tamanho ? "ativo" : ""}" data-tam="${t.id}">${esc(t.nome)}<small>${esc(t.medida)}</small></button>`).join("");
-    $("#simAlcas").innerHTML = ALCAS.map(a => `<button class="chip ${a.id === sim.alca ? "ativo" : ""}" data-alca="${a.id}">${a.nome}${a.extra ? ` <small>+ ${brl(a.extra)}/un.</small>` : ""}</button>`).join("");
+    $("#campoAlca").hidden = tipoAtual() === "caixa";
+    const p = passoQtd(); $$("[data-qtd]").forEach(b => { const s = +b.dataset.qtd < 0 ? -p : p; b.dataset.qtd = s; b.textContent = (s < 0 ? "−" : "+") + p; });
+    $("#modalSim .minimo").textContent = `${minimoDe(m)} ${unidadeDe(m, minimoDe(m))}`;
+    $("#simAlcas").innerHTML = ALCAS.filter(a => a.ativo !== false).map(a => `<button class="chip ${a.id === sim.alca ? "ativo" : ""}" data-alca="${a.id}">${a.nome}${a.extra ? ` <small>+ ${brl(a.extra)}/un.</small>` : ""}</button>`).join("");
     if (m.corFixa) {
         $("#simCores").innerHTML = `<span class="cor-fixa"><i class="fa-solid fa-circle-check" style="color:var(--verde)"></i> Fundo branco — o logo e os detalhes saem nas cores da sua marca.</span>`;
     } else {
@@ -123,10 +133,10 @@ $("#modalSim").addEventListener("click", e => {
         if (m.corFixa) sim.cor = m.corFixa; else if (sim.cor === "#ffffff") sim.cor = m.corPadrao || "#1f2a44";
         garantirEscolhas(); montarOpcoes();
     }
-    if (t.dataset.tam) { sim.tamanho = t.dataset.tam; montarOpcoes(); }
+    if (t.dataset.tam) { sim.tamanho = t.dataset.tam; garantirEscolhas(); montarOpcoes(); }
     if (t.dataset.alca) { sim.alca = t.dataset.alca; montarOpcoes(); }
     if (t.dataset.cor) { sim.cor = t.dataset.cor; montarOpcoes(); }
-    if (t.dataset.qtd) { sim.qtd = Math.max(LOJA.pedidoMinimo, (parseInt($("#qtdSim").value) || 0) + +t.dataset.qtd); $("#qtdSim").value = sim.qtd; }
+    if (t.dataset.qtd) { sim.qtd = Math.max(minimoDe(modeloDe(sim.modelo)), (parseInt($("#qtdSim").value) || 0) + +t.dataset.qtd); $("#qtdSim").value = sim.qtd; }
     desenhar(); atualizarPreco();
 });
 $("#modalSim").addEventListener("input", e => {
@@ -139,7 +149,8 @@ $("#modalSim").addEventListener("input", e => {
     desenhar(); atualizarPreco();
 });
 $("#qtdSim").addEventListener("blur", () => {
-    if (sim.qtd < LOJA.pedidoMinimo) { sim.qtd = LOJA.pedidoMinimo; $("#qtdSim").value = sim.qtd; atualizarPreco(); toast(`Pedido mínimo de ${LOJA.pedidoMinimo} sacolas`); }
+    const m = modeloDe(sim.modelo), min = minimoDe(m);
+    if (sim.qtd < min) { sim.qtd = min; $("#qtdSim").value = sim.qtd; atualizarPreco(); toast(`Pedido mínimo de ${min} ${unidadeDe(m, min)}`); }
 });
 
 // Envio do logo
@@ -237,7 +248,9 @@ function alcaColorida(corAlvo, preta) {
 
 function desenhar(canvas = $("#canvasSim")) {
     const ctx = canvas.getContext("2d"), S = canvas.width;
-    const t = TAMANHOS.find(x => x.id === sim.tamanho);
+    const t0 = TAMANHOS.find(x => x.id === sim.tamanho) || TAMANHOS[0];
+    if (t0.tipo === "caixa") return desenharSoCaixa(ctx, S, t0);
+    const t = t0.tipo === "kit" ? (TAMANHOS.find(x => x.id === "M") || { id: "M", nome: "Sacola M", medida: "21 × 21 × 7 cm", w: 21, h: 21, d: 7 }) : t0;
     ctx.save();
     ctx.fillStyle = "#fefefe"; ctx.fillRect(0, 0, S, S);
     if (mockupPronto < 4) { ctx.restore(); return; }
@@ -350,10 +363,81 @@ function desenhar(canvas = $("#canvasSim")) {
     ctx.fillStyle = vin; ctx.fillRect(0, 0, S, S);
 
     ctx.fillStyle = "rgba(90,70,55,.7)"; ctx.font = `500 ${S * .021}px Inter, sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-    ctx.fillText(`${t.nome} • ${t.medida}`, S * .035, S * .055);
+    ctx.fillText(t0.tipo === "kit" ? "Kit: sacola M + caixa iPhone" : `${t.nome} • ${t.medida}`, S * .035, S * .055);
     ctx.restore();
 
+    if (t0.tipo === "kit") {   // kit: a sacola vai um pouco para a esquerda e a caixa entra na frente
+        desenharCaixa(ctx, S * .64, S * .82, S * .46, TAMANHOS.find(x => x.tipo === "caixa") || { w: 18, h: 9, d: 2.5 });
+    }
     aplicarMarcaDagua(ctx, S);
+}
+
+// ── Caixa para celular (tampa com o logo), desenhada em perspectiva ──
+function desenharSoCaixa(ctx, S, t) {
+    ctx.save();
+    const fundo = ctx.createRadialGradient(S / 2, S * .4, S * .1, S / 2, S * .5, S * .8);
+    fundo.addColorStop(0, "#ffffff"); fundo.addColorStop(1, "#efe8de");
+    ctx.fillStyle = fundo; ctx.fillRect(0, 0, S, S);
+    ctx.restore();
+    desenharCaixa(ctx, S * .5, S * .62, S * .78, t);
+    ctx.save();
+    ctx.fillStyle = "rgba(90,70,55,.7)"; ctx.font = `500 ${S * .021}px Inter, sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(`${t.nome} • ${t.medida}`, S * .035, S * .055);
+    ctx.restore();
+    aplicarMarcaDagua(ctx, S);
+}
+function desenharCaixa(ctx, cx, cy, largura, t) {
+    const L = t.w || 18, W = t.h || 9, H = Math.max(t.d || 2.5, 2.2);
+    const k = largura / (L * .92 + W * .62);
+    // direções na tela: comprimento (u, desce para a direita), largura indo para o fundo (v, sobe para a direita), altura (h)
+    const u = [k * .92, k * .3], v = [k * .62, -k * .4], h = [0, k];
+    const P = (a, b, c) => [cx + u[0] * a + v[0] * b + h[0] * c - (u[0] * L + v[0] * W) / 2, cy + u[1] * a + v[1] * b + h[1] * c - (u[1] * L + v[1] * W) / 2 - H * k * .5];
+    const pol = pts => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); };
+    const cor = sim.cor, escura = luz(cor) < .45;
+    ctx.save();
+    // sombra
+    ctx.filter = `blur(${k * 1.2}px)`; ctx.fillStyle = "rgba(60,40,25,.32)";
+    pol([P(-.2, .4, H + .3), P(L + .3, .4, H + .3), P(L + .3, W + .3, H + .3), P(-.2, W + .3, H + .3)]); ctx.fill();
+    ctx.filter = "none";
+    // frente e lateral direita
+    ctx.fillStyle = tom(cor, escura ? .8 : .88); pol([P(0, 0, 0), P(L, 0, 0), P(L, 0, H), P(0, 0, H)]); ctx.fill();
+    ctx.fillStyle = tom(cor, escura ? .62 : .74); pol([P(L, 0, 0), P(L, W, 0), P(L, W, H), P(L, 0, H)]); ctx.fill();
+    // linha da tampa
+    ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = Math.max(1, k * .06);
+    ctx.beginPath(); ctx.moveTo(...P(0, 0, H * .62)); ctx.lineTo(...P(L, 0, H * .62)); ctx.lineTo(...P(L, W, H * .62)); ctx.stroke();
+    // tampa (com o logo)
+    ctx.save();
+    pol([P(0, 0, 0), P(L, 0, 0), P(L, W, 0), P(0, W, 0)]); ctx.clip();
+    ctx.setTransform(u[0], u[1], v[0], v[1], P(0, 0, 0)[0], P(0, 0, 0)[1]);
+    ctx.fillStyle = cor; ctx.fillRect(0, 0, L, W);
+    const corTexto = escura ? "rgba(255,255,255,.94)" : "rgba(38,30,24,.9)";
+    // folha da tampa: desenhada de cabeça para cima (logo lendo da frente para o fundo)
+    ctx.translate(L / 2, W / 2); ctx.scale(1, -1);
+    if (sim.logo) {
+        const a = sim.logo.width / sim.logo.height;
+        let w = L * .62 * sim.tam / 55, hh = w / a;
+        if (hh > W * .82) { hh = W * .82; w = hh * a; }
+        const desloc = (sim.pos - 42) / 100 * W;
+        ctx.drawImage(sim.logo, -w / 2, -hh / 2 - desloc, w, hh);
+    } else {
+        ctx.fillStyle = corTexto; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = `600 1.1px Inter, sans-serif`; ctx.fillText("SEU LOGO AQUI", 0, 0);
+    }
+    if (sim.texto.trim()) {
+        ctx.fillStyle = corTexto; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+        ctx.font = `500 .62px Inter, sans-serif`; ctx.fillText(sim.texto, 0, W * .42);
+    }
+    ctx.restore();
+    // brilho e borda da tampa
+    const g = ctx.createLinearGradient(...P(0, W, 0), ...P(L, 0, 0));
+    g.addColorStop(0, "rgba(255,255,255,.18)"); g.addColorStop(.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.08)");
+    ctx.fillStyle = g; pol([P(0, 0, 0), P(L, 0, 0), P(L, W, 0), P(0, W, 0)]); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = Math.max(1, k * .05);
+    ctx.beginPath(); ctx.moveTo(...P(0, 0, 0)); ctx.lineTo(...P(L, 0, 0)); ctx.stroke();
+    ctx.strokeStyle = "rgba(0,0,0,.18)";
+    pol([P(0, 0, 0), P(L, 0, 0), P(L, 0, H), P(0, 0, H)]); ctx.stroke();
+    pol([P(L, 0, 0), P(L, W, 0), P(L, W, H), P(L, 0, H)]); ctx.stroke();
+    ctx.restore();
 }
 
 // Marca d'água discreta em alto relevo (vai junto em prints e downloads)
@@ -377,18 +461,21 @@ function aplicarMarcaDagua(ctx, S) {
 }
 
 function atualizarPreco() {
-    const q = sim.qtd;
-    const unit = precoUnitario(sim.modelo, sim.tamanho, sim.alca, Math.max(q, LOJA.pedidoMinimo));
+    const q = sim.qtd, m = modeloDe(sim.modelo), min = minimoDe(m), fx = faixasDe(m);
+    const un = m && m.unidade ? m.unidade : "unidade", uns = unidadeDe(m);
+    const unit = precoUnitario(sim.modelo, sim.tamanho, sim.alca, Math.max(q, min));
+    $("#simUnit").previousElementSibling.textContent = `Valor por ${un}`;
     $("#simUnit").textContent = brl(unit);
-    $("#simTotal").textContent = q >= LOJA.pedidoMinimo ? brl(unit * q) : "—";
-    $("#simFaixas").innerHTML = FAIXAS.map(f => `<div class="faixa-card ${faixaDe(q).min === f.min ? "ativo" : ""}"><b>${brl(precoUnitario(sim.modelo, sim.tamanho, sim.alca, f.min))}</b><span>${f.rotulo}</span></div>`).join("");
-    const dica = $("#simDica"), prox = FAIXAS.find(f => f.min > q);
+    $("#simTotal").textContent = q >= min ? brl(unit * q) : "—";
+    $("#simFaixas").hidden = fx.length < 2;
+    $("#simFaixas").innerHTML = fx.map(f => `<div class="faixa-card ${faixaDe(q, m).min === f.min ? "ativo" : ""}"><b>${brl(precoUnitario(sim.modelo, sim.tamanho, sim.alca, f.min))}</b><span>${f.rotulo}</span></div>`).join("");
+    const dica = $("#simDica"), prox = fx.find(f => f.min > q);
     dica.classList.remove("erro");
-    if (q < LOJA.pedidoMinimo) { dica.textContent = `Pedido mínimo de ${LOJA.pedidoMinimo} sacolas.`; dica.classList.add("erro"); }
-    else if (!sim.logo) dica.textContent = "Envie o seu logo para ver como a sacola fica.";
-    else if (prox) dica.textContent = `Com mais ${prox.min - q} sacolas, cada uma sai por ${brl(precoUnitario(sim.modelo, sim.tamanho, sim.alca, prox.min))}.`;
-    else dica.textContent = "Você já está no melhor preço de atacado. 👏";
-    $("#addCarrinho").disabled = q < LOJA.pedidoMinimo;
+    if (q < min) { dica.textContent = `Pedido mínimo de ${min} ${unidadeDe(m, min)}.`; dica.classList.add("erro"); }
+    else if (!sim.logo) dica.textContent = "Envie o seu logo para ver como fica.";
+    else if (prox) dica.textContent = `Com mais ${prox.min - q} ${uns}, cada uma sai por ${brl(precoUnitario(sim.modelo, sim.tamanho, sim.alca, prox.min))}.`;
+    else dica.textContent = fx.length > 1 ? "Você já está no melhor preço de atacado. 👏" : "";
+    $("#addCarrinho").disabled = q < min;
 }
 
 function fotoSimulacao(tam = 260) {
@@ -402,11 +489,11 @@ function fotoSimulacao(tam = 260) {
 $("#canvasSim").addEventListener("contextmenu", e => e.preventDefault());
 $("#baixarSim").addEventListener("click", () => {
     const a = document.createElement("a");
-    a.download = "simulacao-sacola.png"; a.href = $("#canvasSim").toDataURL("image/png"); a.click();
+    a.download = "simulacao-cantinho.png"; a.href = $("#canvasSim").toDataURL("image/png"); a.click();
 });
 
 $("#addCarrinho").addEventListener("click", () => {
-    if (sim.qtd < LOJA.pedidoMinimo) return toast(`Pedido mínimo de ${LOJA.pedidoMinimo} sacolas`);
+    { const m = modeloDe(sim.modelo), min = minimoDe(m); if (sim.qtd < min) return toast(`Pedido mínimo de ${min} ${unidadeDe(m, min)}`); }
     if (!sim.logo) { toast("Envie o seu logo para continuar"); $("#areaUpload").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     const arte = gerarCodigo("ART"), id = Date.now();
     simulacoes[arte] = $("#canvasSim").toDataURL("image/png");
@@ -417,7 +504,7 @@ $("#addCarrinho").addEventListener("click", () => {
     });
     salvarCarrinho();
     fecharSimulador();
-    toast("Sacola adicionada ao carrinho ✓");
+    toast("Adicionado ao carrinho ✓");
     etapa = 0; abrirCarrinho();
 });
 
@@ -461,7 +548,11 @@ function salvarCarrinho() {
     const n = carrinho.length, b = $("#badgeCarrinho");
     b.textContent = n; n ? b.removeAttribute("data-zero") : b.setAttribute("data-zero", "");
 }
-const nomeModelo = id => (MODELOS.find(m => m.id === id) || { nome: "Sacola" }).nome;
+const nomeModelo = id => (MODELOS.find(m => m.id === id) || { nome: "Produto" }).nome;
+const minimoItem = it => minimoDe(modeloDe(it.modelo));
+const passoItem = it => (modeloDe(it.modelo) || {}).unidade ? 1 : 10;
+const ehSacola = it => (TAMANHOS.find(t => t.id === it.tamanho) || {}).tipo !== "caixa";
+const detalheAlca = it => ehSacola(it) && alcaDe(it.alca) ? " • " + alcaDe(it.alca).nome : "";
 const tamanhoDe = id => TAMANHOS.find(t => t.id === id) || { nome: "", medida: "" };
 const alcaDe = id => ALCAS.find(a => a.id === id);
 const unitItem = it => precoUnitario(it.modelo, it.tamanho, it.alca, it.qtd);
@@ -472,7 +563,7 @@ function calcular() {
     if (cliente.modo === "envio") {
         freteInfo = estimarFrete(cliente.cep);
         frete = freteInfo ? freteInfo.valor : 0;
-        if (LOJA.freteGratisAcima && subtotal >= LOJA.freteGratisAcima) frete = 0;
+        if (freteInfo && temFreteGratis(subtotal, (cliente.uf || "").toUpperCase() || freteInfo.uf)) frete = 0;
     }
     const desconto = pagamento === "pix" ? Math.round(subtotal * LOJA.descontoPix * 100) / 100 : 0;
     return { subtotal, frete, freteInfo, desconto, total: subtotal + frete - desconto };
@@ -528,16 +619,16 @@ function renderCarrinho() {
                 <img src="${it.foto}" alt="Simulação">
                 <div>
                     <h4>${nomeModelo(it.modelo)}</h4>
-                    <p>${t.nome} ${t.medida} • ${alcaDe(it.alca).nome}${it.texto ? ` • "${esc(it.texto)}"` : ""}</p>
-                    <p>Arte ${it.arte} • ${brl(u)}/un.</p>
+                    <p>${t.tipo === "kit" ? t.medida : t.nome + " " + t.medida}${detalheAlca(it)}${it.texto ? ` • "${esc(it.texto)}"` : ""}</p>
+                    <p>Arte ${it.arte} • ${brl(u)}/${(modeloDe(it.modelo) || {}).unidade || "un."}</p>
                     <div class="item__linha">
-                        <div class="qtd"><button data-iq="-10">−10</button><input type="number" value="${it.qtd}" min="${LOJA.pedidoMinimo}" data-iqv><button data-iq="10">+10</button></div>
+                        <div class="qtd"><button data-iq="-${passoItem(it)}">−${passoItem(it)}</button><input type="number" value="${it.qtd}" min="${minimoItem(it)}" data-iqv><button data-iq="${passoItem(it)}">+${passoItem(it)}</button></div>
                         <span class="item__preco">${brl(u * it.qtd)}</span>
                     </div>
                     <button class="item__rem" data-rem>Remover</button>
                 </div>
             </div>`;
-        }).join("") + `<button class="btn btn--leve btn--bloco" data-personalizar><i class="fa-solid fa-plus"></i> Personalizar outra sacola</button>`;
+        }).join("") + `<button class="btn btn--leve btn--bloco" data-personalizar><i class="fa-solid fa-plus"></i> Personalizar outro produto</button>`;
         pe.innerHTML = htmlTotais(c, false) + `<div class="pe-botoes"><button class="btn btn--primario btn--grande" data-ir="1">Continuar <i class="fa-solid fa-arrow-right"></i></button></div>`;
     }
 
@@ -546,7 +637,7 @@ function renderCarrinho() {
         corpo.innerHTML = `
             <div class="campo"><label>Como você quer receber?</label>
                 <button class="opcao ${cliente.modo === "envio" ? "ativo" : ""}" data-modo="envio"><i class="fa-solid fa-truck"></i><span><b>Envio pelos Correios/transportadora</b><small>Para todo o Brasil</small></span></button>
-                <button class="opcao ${cliente.modo === "retirada" ? "ativo" : ""}" data-modo="retirada"><i class="fa-solid fa-store"></i><span><b>Retirar com o Cantinho</b><small>Combinamos o local pelo WhatsApp</small></span></button>
+                <button class="opcao ${cliente.modo === "retirada" ? "ativo" : ""}" data-modo="retirada"><i class="fa-solid fa-store"></i><span><b>Retirar com o Cantinho</b><small>${esc(LOJA.retirada || "Combinamos o local pelo WhatsApp")}</small></span></button>
             </div>
             <div class="campo"><label for="cNome">Nome e loja</label><input type="text" id="cNome" data-c="nome" value="${esc(cliente.nome)}" placeholder="Ex: Ana — Loja Mega Cell"></div>
             <div class="campo"><label for="cTel">WhatsApp</label><input type="tel" id="cTel" data-c="telefone" value="${esc(cliente.telefone)}" placeholder="(51) 99999-9999" inputmode="tel"></div>
@@ -589,7 +680,7 @@ const enderecoTexto = () => `${cliente.rua}, ${cliente.numero}${cliente.compleme
 
 function validarEtapa(destino) {
     if (destino <= etapa) return true;
-    if (etapa === 0 && carrinho.some(it => it.qtd < LOJA.pedidoMinimo)) { toast(`Cada sacola precisa de no mínimo ${LOJA.pedidoMinimo} unidades`); return false; }
+    { const it = etapa === 0 && carrinho.find(x => x.qtd < minimoItem(x)); if (it) { toast(`${nomeModelo(it.modelo)}: mínimo de ${minimoItem(it)}`); return false; } }
     if (etapa === 1) {
         if (cliente.nome.trim().length < 2) return erroCampo("#cNome", "Informe o seu nome");
         if (cliente.telefone.replace(/\D/g, "").length < 10) return erroCampo("#cTel", "Informe o WhatsApp com DDD");
@@ -607,7 +698,7 @@ $("#gaveta").addEventListener("click", e => {
     if (e.target.closest("[data-fechar-carrinho]")) return fecharCarrinho();
     const b = e.target.closest("button"); if (!b) return;
     const item = b.closest(".item"), it = item && carrinho.find(x => x.id == item.dataset.id);
-    if (b.dataset.iq && it) { it.qtd = Math.max(LOJA.pedidoMinimo, it.qtd + +b.dataset.iq); salvarCarrinho(); renderCarrinho(); }
+    if (b.dataset.iq && it) { it.qtd = Math.max(minimoItem(it), it.qtd + +b.dataset.iq); salvarCarrinho(); renderCarrinho(); }
     if (b.hasAttribute("data-rem") && it) { apagarArteItem(it.id); carrinho = carrinho.filter(x => x !== it); salvarCarrinho(); renderCarrinho(); }
     if (b.dataset.ir) { const d = +b.dataset.ir; if (validarEtapa(d)) { etapa = d; renderCarrinho(); $("#corpoCarrinho").scrollTop = 0; } }
     if (b.dataset.modo) { cliente.modo = b.dataset.modo; DB.salvar("cliente", cliente); renderCarrinho(); }
@@ -633,8 +724,8 @@ $("#gaveta").addEventListener("change", e => {
     if (el.hasAttribute("data-iqv")) {
         const it = carrinho.find(x => x.id == el.closest(".item").dataset.id);
         const q = parseInt(el.value) || 0;
-        if (q < LOJA.pedidoMinimo) toast(`Pedido mínimo de ${LOJA.pedidoMinimo} sacolas`);
-        it.qtd = Math.max(LOJA.pedidoMinimo, q); salvarCarrinho(); renderCarrinho();
+        if (q < minimoItem(it)) toast(`Pedido mínimo de ${minimoItem(it)}`);
+        it.qtd = Math.max(minimoItem(it), q); salvarCarrinho(); renderCarrinho();
     }
 });
 
@@ -664,7 +755,7 @@ function enviarPedido() {
             const a = lerArteItem(it.id) || {}, t = tamanhoDe(it.tamanho), m = MODELOS.find(x => x.id === it.modelo);
             return {
                 arte: it.arte, modelo: nomeModelo(it.modelo), tamanho: `${t.nome} ${t.medida}`, cor: m && m.corFixa ? "Branca" : it.cor.toUpperCase(),
-                alca: alcaDe(it.alca).nome, texto: it.texto, qtd: it.qtd,
+                alca: ehSacola(it) && alcaDe(it.alca) ? alcaDe(it.alca).nome : "—", texto: it.texto, qtd: it.qtd,
                 sim: a.sim || it.foto, logo: a.logo || null, logoNome: a.logoNome || it.arteNome || "",
             };
         }),
@@ -672,21 +763,21 @@ function enviarPedido() {
     const arteSalva = salvarArtePedido(reg);
     const L = [];
     L.push(`*Novo pedido — ${LOJA.nome}* 🛍️`, `Pedido: *${id}*`, "");
-    L.push("*Sacolas personalizadas*");
+    L.push("*Produtos personalizados*");
     carrinho.forEach((it, i) => {
-        const t = tamanhoDe(it.tamanho), u = unitItem(it), m = MODELOS.find(x => x.id === it.modelo);
-        L.push(`${i + 1}) ${m.nome} — ${t.nome} (${t.medida})`);
-        L.push(`   Cor: ${m.corFixa ? "Branca" : it.cor.toUpperCase()} • Alça: ${alcaDe(it.alca).nome}`);
+        const t = tamanhoDe(it.tamanho), u = unitItem(it), m = modeloDe(it.modelo);
+        L.push(`${i + 1}) ${m.nome} — ${t.tipo === "kit" ? t.medida : `${t.nome} (${t.medida})`}`);
+        L.push(`   Cor: ${m.corFixa ? "Branca" : it.cor.toUpperCase()}${ehSacola(it) && alcaDe(it.alca) ? " • Alça: " + alcaDe(it.alca).nome : ""}`);
         if (it.texto) L.push(`   Texto: ${it.texto}`);
         L.push(`   Arte: ${it.arte}${it.arteNome ? " (" + it.arteNome + ")" : ""}`);
-        L.push(`   ${it.qtd} un. × ${brl(u)} = *${brl(u * it.qtd)}*`);
+        L.push(`   ${it.qtd} ${m.unidade ? unidadeDe(m, it.qtd) : "un."} × ${brl(u)} = *${brl(u * it.qtd)}*`);
     });
     L.push("", `Subtotal: ${brl(c.subtotal)}`);
     if (cliente.modo === "envio") L.push(`Frete (estimativa ${c.freteInfo.regiao}): ${c.frete ? brl(c.frete) : "Grátis"}`);
     if (c.desconto) L.push(`Desconto Pix: - ${brl(c.desconto)}`);
     L.push(`*Total: ${brl(c.total)}*`, "");
     L.push("*Cliente*", `${cliente.nome} • ${cliente.telefone}`);
-    L.push(cliente.modo === "envio" ? `Entrega: ${enderecoTexto()}` : "Entrega: vou retirar (combinar local)");
+    L.push(cliente.modo === "envio" ? `Entrega: ${enderecoTexto()}` : `Entrega: vou retirar (${LOJA.retirada || "combinar local"})`);
     L.push("", `*Pagamento:* ${pg.nome}`);
     if (arteSalva) L.push("", `🖼️ *Ver a arte (simulação + logo):*`, linkArte(chave));
     const link = linkWhats(LOJA.whatsapp, L.join("\n"));
@@ -694,7 +785,7 @@ function enviarPedido() {
     const pedidos = DB.ler("pedidos", []);
     pedidos.unshift({
         id, arte: arteSalva ? chave : null, data: new Date().toISOString(), status: "novo", cliente: { ...cliente }, pagamento: pg.nome,
-        itens: carrinho.map(it => ({ arte: it.arte, modelo: nomeModelo(it.modelo), tamanho: tamanhoDe(it.tamanho).nome + " " + tamanhoDe(it.tamanho).medida, cor: it.cor, alca: alcaDe(it.alca).nome, texto: it.texto, qtd: it.qtd, unit: unitItem(it), foto: it.foto })),
+        itens: carrinho.map(it => ({ arte: it.arte, modelo: nomeModelo(it.modelo), tamanho: tamanhoDe(it.tamanho).nome + " " + tamanhoDe(it.tamanho).medida, cor: it.cor, alca: ehSacola(it) && alcaDe(it.alca) ? alcaDe(it.alca).nome : "—", texto: it.texto, qtd: it.qtd, unit: unitItem(it), foto: it.foto })),
         subtotal: c.subtotal, frete: c.frete, desconto: c.desconto, total: c.total,
     });
     DB.salvar("pedidos", pedidos.slice(0, 200));

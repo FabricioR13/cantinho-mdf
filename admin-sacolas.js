@@ -4,11 +4,12 @@
 function salvarCatalogo(msg = "Salvo ✓ Já está no site.") {
     rotularFaixas();
     const dados = {
+        versao: CATALOGO_VERSAO,
         loja: { ...LOJA },
         faixas: FAIXAS.map(f => ({ min: f.min, desconto: f.desconto })),
         tamanhos: TAMANHOS.map(t => ({ ...t })),
         modelos: MODELOS.map(m => ({ ...m })),
-        cetimExtra: ALCAS.find(a => a.id === "cetim").extra,
+        cetimExtra: (ALCAS.find(a => a.id === "cetim") || {}).extra || 0,
         atualizadoEm: new Date().toISOString(),
     };
     if (!DB.salvar("catalogo", dados)) { toast("Sem espaço para tantas fotos. Use menos fotos ou fotos menores."); return false; }
@@ -104,6 +105,14 @@ function abrirModelo(m, novo = false) {
         <div class="campo"><label>Preço por unidade em cada tamanho <small style="font-weight:400;color:var(--suave)">(deixe vazio se não faz esse tamanho)</small></label>
             <div class="precos-tam">${TAMANHOS.map(t => `<label>${esc(t.nome)}<small>${esc(t.medida)}</small>
                 <input inputmode="decimal" data-preco="${t.id}" value="${reais(m.precos[t.id])}" placeholder="R$ 0,00"></label>`).join("")}</div></div>
+        <div class="duas">
+            <div class="campo"><label for="mMin">Pedido mínimo</label><input id="mMin" type="number" inputmode="numeric" min="1" value="${m.minimo || LOJA.pedidoMinimo}"></div>
+            <div class="campo"><label for="mUn">Vendido por</label><select id="mUn"><option value="">unidade</option><option value="kit" ${m.unidade === "kit" ? "selected" : ""}>kit</option></select></div>
+        </div>
+        <div class="campo"><label>Desconto de atacado <small style="font-weight:400;color:var(--suave)">(deixe vazio se não tem)</small></label>
+            ${[0, 1, 2].map(i => { const f = (m.faixas || [])[i] || {}; return `<div class="faixa-linha">
+                <label style="font-weight:500;font-size:.8rem">A partir de<input type="number" inputmode="numeric" data-mfmin value="${f.min || ""}" placeholder="un."></label>
+                <label style="font-weight:500;font-size:.8rem">Desconto %<input inputmode="decimal" data-mfdesc value="${f.desconto ? reais(pct(f.desconto)) : ""}" placeholder="%"></label><span></span></div>`; }).join("")}</div>
         <label class="chk"><input type="checkbox" id="mAtivo" ${m.ativo !== false ? "checked" : ""}> Mostrar no site</label>
         <div class="folha__botoes">
             ${!novo ? `<button type="button" class="btn btn--perigo" id="mExcluir" aria-label="Excluir"><i class="fa-solid fa-trash"></i></button>` : `<button type="button" class="btn btn--leve" data-fechar>Cancelar</button>`}
@@ -121,10 +130,22 @@ function abrirModelo(m, novo = false) {
         if (erro) return toast("Confira os preços: use números, ex. 3,50");
         if (!Object.keys(precos).length) return toast("Coloque o preço de pelo menos um tamanho");
         const branca = $("#mFundo").value === "branca";
+        const minimo = parseInt($("#mMin").value) || 0;
+        if (minimo < 1) return toast("Pedido mínimo precisa ser 1 ou mais");
+        const faixas = [];
+        for (const l of $$(".faixa-linha", form)) {
+            const fm = parseInt($("[data-mfmin]", l).value) || 0, fd = lerNumero($("[data-mfdesc]", l).value) / 100;
+            if (!fm && !fd) continue;
+            if (fm <= minimo) return toast(`O desconto precisa começar acima de ${minimo}`);
+            if (fd <= 0 || fd > .8) return toast("Desconto entre 1% e 80%");
+            faixas.push({ min: fm, desconto: fd });
+        }
+        faixas.sort((a, b) => a.min - b.min);
         const atual = {
             ...m, nome, resumo: $("#mResumo").value.trim(), acabamento: $("#mAcab").value.trim(), fotos, precos,
-            ativo: $("#mAtivo").checked,
+            ativo: $("#mAtivo").checked, minimo, faixas,
         };
+        if ($("#mUn").value) atual.unidade = $("#mUn").value; else delete atual.unidade;
         if (branca) { atual.corFixa = "#ffffff"; delete atual.corPadrao; } else { delete atual.corFixa; atual.corPadrao = $("#mCor").value; }
         const i = MODELOS.findIndex(x => x.id === atual.id);
         const antes = i >= 0 ? MODELOS[i] : null;
@@ -167,7 +188,9 @@ $("#novoTamanho").addEventListener("click", () => abrirTamanho({ id: novoId("t")
 function abrirTamanho(t, novo = false) {
     abrirFolha(`
         <h3>${novo ? "Novo tamanho" : "Editar tamanho"}</h3>
-        <div class="campo"><label for="tNome">Nome</label><input id="tNome" value="${esc(t.nome)}" placeholder="Ex: Média"></div>
+        <div class="campo"><label for="tNome">Nome</label><input id="tNome" value="${esc(t.nome)}" placeholder="Ex: Sacola M"></div>
+        <div class="campo"><label for="tTipo">É uma</label><select id="tTipo">
+            <option value="sacola">Sacola</option><option value="caixa" ${t.tipo === "caixa" ? "selected" : ""}>Caixa</option><option value="kit" ${t.tipo === "kit" ? "selected" : ""}>Kit (sacola + caixa)</option></select></div>
         <div class="campo"><label>Medidas em cm</label>
             <div class="tres">
                 <input id="tW" inputmode="decimal" value="${reais(t.w)}" placeholder="Largura" aria-label="Largura">
@@ -185,10 +208,12 @@ function abrirTamanho(t, novo = false) {
         if (!nome) return toast("Escreva o nome do tamanho");
         if (w <= 0 || h <= 0 || d <= 0 || w > 100 || h > 100 || d > 60) return toast("Confira as medidas em cm");
         const fmt = v => String(v).replace(".", ",");
-        const atual = { ...t, nome, w, h, d, medida: `${fmt(w)} × ${fmt(h)} × ${fmt(d)} cm`, ideal: $("#tIdeal").value.trim() };
+        const tipo = $("#tTipo").value;
+        const atual = { ...t, nome, tipo, w, h, d, medida: tipo === "kit" && t.tipo === "kit" ? t.medida : `${fmt(w)} × ${fmt(h)} × ${fmt(d)} cm`, ideal: $("#tIdeal").value.trim() };
         const i = TAMANHOS.findIndex(x => x.id === t.id);
         if (i >= 0) TAMANHOS[i] = atual; else TAMANHOS.push(atual);
-        TAMANHOS.sort((a, b) => a.w * a.h - b.w * b.h);
+        const ordem = { sacola: 0, caixa: 1, kit: 2 };
+        TAMANHOS.sort((a, b) => (ordem[a.tipo] || 0) - (ordem[b.tipo] || 0) || a.w * a.h - b.w * b.h);
         if (salvarCatalogo()) fecharFolha();
     });
     const ex = $("#tExcluir");
@@ -205,8 +230,9 @@ function abrirTamanho(t, novo = false) {
 function renderRegras() {
     const f = $("#formRegras");
     f.innerHTML = `
-        <div class="campo"><label for="rMin">Pedido mínimo (sacolas)</label><input id="rMin" type="number" inputmode="numeric" min="1" value="${LOJA.pedidoMinimo}"></div>
-        <div class="campo"><label>Desconto de atacado</label>
+        <div class="campo"><label for="rMin">Pedido mínimo padrão</label><input id="rMin" type="number" inputmode="numeric" min="1" value="${LOJA.pedidoMinimo}"></div>
+        <p class="ajuda">Cada produto pode ter o seu mínimo e o seu desconto de atacado (edite o produto). Os valores abaixo valem para produtos novos.</p>
+        <div class="campo"><label>Desconto de atacado padrão</label>
             <div id="rFaixas">${FAIXAS.map((x, i) => `<div class="faixa-linha">
                 <label style="font-weight:500;font-size:.8rem">A partir de<input type="number" inputmode="numeric" data-fmin value="${x.min}" ${i === 0 ? "disabled" : ""}></label>
                 <label style="font-weight:500;font-size:.8rem">Desconto %<input inputmode="decimal" data-fdesc value="${reais(pct(x.desconto))}" ${i === 0 ? "disabled" : ""}></label>
@@ -215,10 +241,13 @@ function renderRegras() {
             <button type="button" class="btn btn--leve btn--peq" id="rMais"><i class="fa-solid fa-plus"></i> Mais uma faixa</button>
             <p class="ajuda" style="margin-top:.4rem">A primeira faixa começa no pedido mínimo, com preço cheio.</p></div>
         <div class="duas">
-            <div class="campo"><label for="rCetim">Extra da fita de cetim (R$/un.)</label><input id="rCetim" inputmode="decimal" value="${reais(ALCAS.find(a => a.id === "cetim").extra)}"></div>
+            <input id="rCetim" type="hidden" value="${reais((ALCAS.find(a => a.id === "cetim") || {}).extra || 0)}">
             <div class="campo"><label for="rPix">Desconto no Pix (%)</label><input id="rPix" inputmode="decimal" value="${reais(pct(LOJA.descontoPix))}"></div>
         </div>
-        <div class="campo"><label for="rFrete">Frete grátis acima de (R$) <small style="font-weight:400;color:var(--suave)">— 0 desliga</small></label><input id="rFrete" inputmode="decimal" value="${reais(LOJA.freteGratisAcima)}"></div>
+        <div class="duas">
+            <div class="campo"><label for="rFrete">Frete grátis acima de (R$) <small style="font-weight:400;color:var(--suave)">— 0 desliga</small></label><input id="rFrete" inputmode="decimal" value="${reais(LOJA.freteGratisAcima)}"></div>
+            <div class="campo"><label for="rUFs">Só para os estados <small style="font-weight:400;color:var(--suave)">— vazio = todos</small></label><input id="rUFs" value="${esc((LOJA.freteGratisUFs || []).join(", "))}" placeholder="Ex: PR, SP"></div>
+        </div>
         <button class="btn btn--primario">Salvar regras</button>`;
 }
 function lerFaixasDaTela(min) {
@@ -234,10 +263,10 @@ $("#formRegras").addEventListener("click", e => {
     const linhas = lerFaixasDaTela(LOJA.pedidoMinimo);
     if (b) linhas.splice($$(".faixa-linha", $("#formRegras")).indexOf(b.closest(".faixa-linha")), 1);
     else { const ult = linhas[linhas.length - 1]; linhas.push({ min: ult.min + 50, desconto: Math.min(.5, ult.desconto + .05) }); }
-    const minDigitado = $("#rMin").value, cetim = $("#rCetim").value, pix = $("#rPix").value, frete = $("#rFrete").value;
+    const minDigitado = $("#rMin").value, cetim = $("#rCetim").value, pix = $("#rPix").value, frete = $("#rFrete").value, ufs = $("#rUFs").value;
     FAIXAS.splice(0, FAIXAS.length, ...linhas);
     renderRegras();
-    $("#rMin").value = minDigitado; $("#rCetim").value = cetim; $("#rPix").value = pix; $("#rFrete").value = frete;
+    $("#rMin").value = minDigitado; $("#rCetim").value = cetim; $("#rPix").value = pix; $("#rFrete").value = frete; $("#rUFs").value = ufs;
 });
 $("#formRegras").addEventListener("submit", e => {
     e.preventDefault();
@@ -245,13 +274,14 @@ $("#formRegras").addEventListener("submit", e => {
     if (min < 1) return toast("Pedido mínimo precisa ser 1 ou mais");
     const linhas = lerFaixasDaTela(min);
     for (const [i, l] of linhas.entries()) {
-        if (i && l.min <= min) return toast(`As faixas de desconto precisam começar acima de ${min} sacolas`);
+        if (i && l.min <= min) return toast(`As faixas de desconto precisam começar acima de ${min} unidades`);
         if (l.desconto < 0 || l.desconto > .8) return toast("Desconto entre 0% e 80%");
     }
     if (new Set(linhas.map(l => l.min)).size !== linhas.length) return toast("Duas faixas com a mesma quantidade");
     LOJA.pedidoMinimo = min;
     FAIXAS.splice(0, FAIXAS.length, ...linhas);
-    ALCAS.find(a => a.id === "cetim").extra = Math.max(0, lerNumero($("#rCetim").value));
+    const cetim = ALCAS.find(a => a.id === "cetim"); if (cetim) cetim.extra = Math.max(0, lerNumero($("#rCetim").value));
+    LOJA.freteGratisUFs = $("#rUFs").value.toUpperCase().split(/[^A-Z]+/).filter(u => u.length === 2);
     LOJA.descontoPix = Math.min(.5, Math.max(0, lerNumero($("#rPix").value) / 100));
     LOJA.freteGratisAcima = Math.max(0, lerNumero($("#rFrete").value));
     salvarCatalogo("Regras salvas ✓");
@@ -265,6 +295,7 @@ function renderLoja() {
     f.innerHTML = `
         <div class="campo"><label for="lWhats">WhatsApp que recebe os pedidos</label><input id="lWhats" type="tel" inputmode="numeric" value="${formatarTel(soDigitosTel(LOJA.whatsapp))}" placeholder="(51) 99999-9999"></div>
         <div class="campo"><label for="lPrazo">Prazo de produção</label><input id="lPrazo" value="${esc(LOJA.prazoProducao)}" placeholder="Ex: 7 a 12 dias úteis após a aprovação da arte"></div>
+        <div class="campo"><label for="lRetirada">Endereço para retirada <small style="font-weight:400;color:var(--suave)">(vazio = combinar pelo WhatsApp)</small></label><input id="lRetirada" value="${esc(LOJA.retirada || "")}" placeholder="Rua, número – bairro, cidade"></div>
         <h3 class="titulo" style="font-size:1rem;margin-top:.4rem">Pagamento (vai na mensagem para o cliente)</h3>
         <div class="campo"><label for="lPix">Chave Pix</label><input id="lPix" value="${esc(LOJA.pixChave)}" placeholder="CNPJ, celular, e-mail ou chave aleatória"></div>
         <div class="campo"><label for="lPixNome">Nome que aparece no Pix</label><input id="lPixNome" value="${esc(LOJA.pixNome)}" placeholder="Ex: O Cantinho Personalizados"></div>
@@ -284,6 +315,7 @@ $("#formLoja").addEventListener("submit", e => {
     LOJA.pixChave = $("#lPix").value.trim().slice(0, 80);
     LOJA.pixNome = $("#lPixNome").value.trim().slice(0, 60);
     LOJA.linkCartao = cartao;
+    LOJA.retirada = $("#lRetirada").value.trim().slice(0, 120);
     salvarCatalogo("Dados salvos ✓");
 });
 
